@@ -13,6 +13,7 @@ educluster/
   educluster_preparo.py      limpeza da escala, derivacao de area, agregacao por curso
   educluster_endpoints.py    rotas (APIRouter) e app standalone com CORS
   educluster_interpretacao.py  descricao automatica dos perfis via Gemini, com cache
+  descricoes/                descricoes ja geradas, versionadas; servidas mesmo sem GEMINI_API_KEY
   modelos/
     mdl_curso_percepcao/       A6 e A7, mais estabilidade por reamostragem
     mdl_perfil_desempenho/     A1: perfis de desempenho no nivel do estudante

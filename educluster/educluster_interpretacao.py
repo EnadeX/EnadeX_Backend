@@ -5,11 +5,9 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from educluster.educluster_config import DIR_CACHE, MODELO_GEMINI, RAIZ_PROJETO
+from educluster.educluster_config import DIR_DESCRICOES, MODELO_GEMINI, RAIZ_PROJETO
 
 load_dotenv(RAIZ_PROJETO / ".env")
-
-DIR_DESCRICOES = DIR_CACHE / "descricoes"
 
 CONTEXTO_BASE = (
     "Voce e um pesquisador em avaliacao da educacao superior brasileira, escrevendo para "

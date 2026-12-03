@@ -5,6 +5,7 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 RAIZ_TCC = RAIZ_PROJETO.parent
 DIR_MICRODADOS = RAIZ_TCC / "microdados" / "microdados_Enade_2021_LGPD" / "2.DADOS"
 DIR_CACHE = RAIZ_PROJETO / "educluster" / ".cache"
+DIR_DESCRICOES = RAIZ_PROJETO / "educluster" / "descricoes"
 
 ANO_EDICAO = 2021
 
