@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.8-flash",
+  "descricao": "Prezados gestores de curso e membros da banca de TCC,\n\n### Análise dos Agrupamentos\n\n**Perfil Alta Percepção e Presença**: reúne 1982 cursos e 148351 estudantes marcados por taxa de presença de 0,85, avaliações superiores em ODP (5,45), INFRA (5,33) e OPORT (5,22), além de 43,45 no Componente Específico. O resultado sugere aos gestores a consolidação dos aspectos estruturais bem avaliados, com atenção ao desenvolvimento da Formação Geral (34,84).\n\n**Perfil Percepção Moderada e Absenteísmo**: agrega 1850 cursos e 167881 discentes caracterizados por menor comparecimento (0,75), percepções mais contidas em ODP (4,95), INFRA (4,74) e OPORT (4,63), com 40,59 no Componente Específico. O cenário sugere à gestão priorizar o engajamento estudantil e o fortalecimento das oportunidades de ampliação da formação e da infraestrutura.\n\n### Relação entre Desempenho Medido e Qualidade Percebida\n\nOs resultados indicam explicitamente uma separação fraca entre os dois agrupamentos quanto ao rendimento acadêmico, visto que as médias de Formação Geral são quase idênticas (34,84 e 35,05) e as de Componente Específico guardam pequena distância (43,45 e 40,59). Nota-se que percepções discentes mais elevadas sobre infraestrutura e organização didático pedagógica coexistem com desempenhos cognitivos muito próximos aos observados no grupo de menor satisfação. Por se tratar de um estudo observacional, essa dissociação evidencia que qualidade percebida e proficiência medida no ENADE constituem dimensões avaliativas distintas, indicando que a satisfação discente com as condições de oferta não caminha necessariamente de forma paralela ao desempenho obtido nos testes padronizados.",
+  "chave_cache": "40c7c6c98c1bcf3a",
+  "origem": "geracao",
+  "gerado_em": "2026-12-05T22:12:08+00:00"
+}
