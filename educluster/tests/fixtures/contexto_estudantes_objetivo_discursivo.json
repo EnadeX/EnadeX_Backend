@@ -1,0 +1,45 @@
+{
+  "tipo": "estudantes",
+  "chave_esperada": "cb5049d219898282",
+  "fonte": "https://enadex.org/api/educluster/estudantes/clusters?espaco=objetivo_discursivo em 2026-12-05",
+  "contexto": {
+    "perfis": [
+      {
+        "Cluster_ID": 0,
+        "NT_OBJ_FG": 28.57,
+        "NT_DIS_FG": 16.32,
+        "NT_OBJ_CE": 32.42,
+        "NT_DIS_CE": 18.78,
+        "estudantes": 203290
+      },
+      {
+        "Cluster_ID": 1,
+        "NT_OBJ_FG": 48.59,
+        "NT_DIS_FG": 37.36,
+        "NT_OBJ_CE": 54.38,
+        "NT_DIS_CE": 42.64,
+        "estudantes": 151609
+      }
+    ],
+    "metricas": {
+      "espaco": "objetivo_discursivo",
+      "variaveis": [
+        "NT_OBJ_FG",
+        "NT_DIS_FG",
+        "NT_OBJ_CE",
+        "NT_DIS_CE"
+      ],
+      "n_estudantes": 354899,
+      "k": 2,
+      "silhouette": 0.2871,
+      "silhouette_amostra": 20000,
+      "variancia_explicada_2d": 0.7146,
+      "variancia_por_componente": [
+        0.4898,
+        0.2247,
+        0.1525,
+        0.133
+      ]
+    }
+  }
+}

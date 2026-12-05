@@ -12,8 +12,9 @@ educluster/
   educluster_dados.py        carga plugavel: Supabase (padrao) ou microdados locais
   educluster_preparo.py      limpeza da escala, derivacao de area, agregacao por curso
   educluster_endpoints.py    rotas (APIRouter) e app standalone com CORS
-  educluster_interpretacao.py  descricao automatica dos perfis via Gemini, com cache
+  educluster_interpretacao.py  descricao automatica dos perfis via Gemini (SDK google-genai), com cache
   descricoes/                descricoes ja geradas, versionadas; servidas mesmo sem GEMINI_API_KEY
+  tests/                     testes das descricoes por IA (offline, sem chave e sem Supabase)
   modelos/
     mdl_curso_percepcao/       A6 e A7, mais estabilidade por reamostragem
     mdl_perfil_desempenho/     A1: perfis de desempenho no nivel do estudante
@@ -60,6 +61,22 @@ Verificar se banco, analises e modelos continuam batendo com os resultados aprov
 PYTHONPATH=. python -m educluster.banco.verificar_ponta_a_ponta
 ```
 
+Testes das descricoes por IA (offline):
+
+```
+python -m pytest educluster/tests -q
+```
+
+## Descricoes por IA
+
+As rotas `/cursos/clusters/descricao` e `/estudantes/clusters/descricao` devolvem um texto gerado pelo Gemini a partir dos perfis e das metricas da propria analise. Cada texto fica em `descricoes/<chave>.json`. A chave e o SHA-256 (16 caracteres) do contexto enviado ao modelo, entao o mesmo resultado sempre encontra o mesmo arquivo, em qualquer maquina. A chave nao inclui o prompt nem o modelo.
+
+- **Producao (enadex.org) roda sem `GEMINI_API_KEY`**: o site serve so as descricoes versionadas, sem custo e sem chamada externa. Sao 10, tudo o que a pagina pode pedir: cursos no modelo treinado e com k = 2, 4, 5, 6, 7 e 8, e estudantes nos espacos `objetivo_discursivo`, `trio` e `par`.
+- **Modelo**: vem de `EDUCLUSTER_MODELO_GEMINI` (padrao `gemini-3.8-flash`), com tempo limite em `EDUCLUSTER_TIMEOUT_GEMINI_S` (padrao 120). O modelo que de fato respondeu fica no campo `modelo` de cada arquivo. O `gemini-2.5-flash`, usado nas cinco primeiras descricoes, foi desligado pelo Google em 01/12/2026, e o SDK antigo (`google-generativeai`) foi descontinuado em 30/11/2025.
+- **Gerar uma descricao nova**: com `GEMINI_API_KEY` no `.env` da raiz, suba a API local e chame a rota de descricao com os mesmos parametros da pagina. O arquivo aparece em `descricoes/` e deve ser commitado. Se os dados ou o modelo de clusters mudarem, as chaves mudam e as descricoes precisam ser geradas de novo.
+- `forcar=true` ignora o arquivo e gera de novo (em producao a borda bloqueia esse parametro).
+- Uma falha na chamada ao modelo devolve so o tipo do erro; o detalhe fica no log do servidor.
+
 ## Fonte de dados
 
 O padrao e o Supabase, nas tabelas proprias do EduCluster:
@@ -90,6 +107,8 @@ Prefixo `/api/educluster`. Organizadas por recurso e granularidade, nao por anal
 | `GET /cursos/{co_curso}` | A6 | Detalhe de um curso |
 | `GET /estudantes/clusters` | A1 | Perfil de cada cluster de desempenho |
 | `GET /estudantes/amostra` | A1 | Amostra reprodutivel para plotagem |
+| `GET /cursos/clusters/descricao` | A6 | Descricao dos perfis de curso por IA (versionada em `descricoes/`) |
+| `GET /estudantes/clusters/descricao` | A1 | Descricao dos perfis de estudante por IA (versionada em `descricoes/`) |
 | `GET /areas` | catalogo | As 30 areas com agregados |
 | `GET /dimensoes` | catalogo | ODP, OPORT e INFRA com seus itens |
 | `GET /espacos-desempenho` | catalogo | Espacos de variaveis da A1 |

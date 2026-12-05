@@ -100,4 +100,7 @@ ESPACOS_PERFIL_DESEMPENHO = {
 
 AMOSTRA_SILHOUETTE = 20000
 
-MODELO_GEMINI = "gemini-2.5-flash"
+# Modelo das descricoes por IA. O gemini-2.5-flash foi desligado pelo Google em 01/12/2026 (as chamadas
+# passaram a ser redirecionadas para outro modelo); o modelo que de fato respondeu fica gravado em cada descricao.
+MODELO_GEMINI = os.getenv("EDUCLUSTER_MODELO_GEMINI", "gemini-3.8-flash")
+TIMEOUT_GEMINI_S = int(os.getenv("EDUCLUSTER_TIMEOUT_GEMINI_S", "120"))
