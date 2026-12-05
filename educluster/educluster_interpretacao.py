@@ -25,7 +25,11 @@ CONTEXTO_BASE = (
     "- Nao invente numeros que nao estejam nos dados fornecidos\n"
     "- Se as metricas indicarem separacao fraca, diga isso explicitamente\n"
     "- Formate apenas com paragrafos, titulos iniciados por ###, listas com - e **negrito**; "
-    "nao use tabelas, listas numeradas, italico nem links\n\n"
+    "nao use tabelas, listas numeradas, italico nem links\n"
+    # Este prompt esta sem acentos so por convencao do codigo; sem a regra abaixo, modelos mais novos imitam isso no
+    # texto publicado. A abertura repete a das descricoes versionadas, para todas ficarem no mesmo tom.
+    "- Escreva com a acentuacao correta do portugues: o texto sera publicado no site\n"
+    "- Comece com a saudacao 'Prezados gestores de curso e membros da banca de TCC,' em uma linha propria\n\n"
 )
 
 INSTRUCOES = {
