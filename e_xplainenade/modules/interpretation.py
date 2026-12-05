@@ -25,6 +25,22 @@ def p_fmt(p: float) -> str:
     return f"{p:.3f}".replace(".", ",")
 
 
+NIVEL_SIGNIFICANCIA = 0.05
+
+
+def frase_significancia_global(f_p: Optional[float]) -> str:
+    """Conclusão do teste F global, que depende do p-valor. Sem o p-valor, nada é afirmado."""
+    if f_p is None or pd.isna(f_p):
+        return ""
+    if f_p < NIVEL_SIGNIFICANCIA:
+        return f"O modelo é globalmente significativo (F, p {p_fmt(f_p)}). "
+    return (
+        f"O modelo não é globalmente significativo ao nível de 5% (F, p {p_fmt(f_p)}): não há "
+        f"evidência de que, em conjunto, os fatores escolhidos se associem às notas melhor do que "
+        f"um modelo sem preditores. "
+    )
+
+
 def interpretar_modelo(
     coef_table: pd.DataFrame,
     metrics: dict,
@@ -32,7 +48,7 @@ def interpretar_modelo(
     medias_centragem: Optional[Dict[str, float]] = None,
 ) -> str:
     r2, r2_adj, n = metrics["r2"], metrics["r2_adj"], metrics["n_obs"]
-    f_p = metrics.get("f_pvalue", 0)
+    f_p = metrics.get("f_pvalue")
 
     linhas = [
         f"O modelo de regressão linear múltipla (WLS, ponderado pelo nº de alunos "
@@ -40,7 +56,7 @@ def interpretar_modelo(
         f"(CC+SI, Brasil inteiro, dados agregados por curso) "
         f"apresenta R² = {r2:.4f} (R² ajustado = {r2_adj:.4f}), explicando "
         f"**{r2*100:.1f}%** da variância (ponderada) nas notas médias de {y_label}. "
-        f"O modelo é globalmente significativo (F, p {p_fmt(f_p)}). "
+        f"{frase_significancia_global(f_p)}"
         f"Os coeficientes descrevem associações entre médias de cursos (dado "
         f"agregado por curso), não o efeito sobre um estudante individual.\n"
     ]
