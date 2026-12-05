@@ -170,11 +170,15 @@ python enade_time\enade_time_rotas.py
 O pool de conexões é criado na primeira requisição; com o Postgres fora do ar as
 rotas respondem 503 (com CORS) e voltam sozinhas quando o banco volta.
 
-Ou em container (sobe banco + API de uma vez):
+Ou em container (sobe banco + API de uma vez), a partir da pasta `enade_time/` do
+EnadeX (é onde fica o `docker-compose.yml`):
 
 ```powershell
 docker compose --profile api up -d --build
 ```
+
+A imagem monta o pacote `enade_time.api` (o mesmo nome usado na API central) e
+responde em `http://localhost:8000/api/health`.
 
 ### 4. Subir o frontend (em outro terminal)
 

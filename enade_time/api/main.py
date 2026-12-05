@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
     settings = get_settings()
     uvicorn.run(
-        "api.main:app",
+        "enade_time.api.main:app",
         host="0.0.0.0",
         port=settings.api_port,
         reload=True,
