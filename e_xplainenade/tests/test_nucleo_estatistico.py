@@ -401,6 +401,32 @@ class TestTextosEmLinguagemDeAssociacao(unittest.TestCase):
         relevante = interpretar_sensibilidade(pd.DataFrame([linha("QE_ESC_MAE", -2, 1, .03, .4)]))
         self.assertIn("depende da ponderação", relevante)
 
+    def test_significancia_global_segue_o_p_do_teste_f(self):
+        # Antes de 2026-12-05 o texto afirmava "globalmente significativo" para qualquer p do teste F.
+        from modules.interpretation import interpretar_modelo
+
+        coef = pd.DataFrame({"variavel": ["Intercept", "QE_RENDA"], "coeficiente": [40.0, 1.5], "p_valor": [0.0, 0.31]})
+        base = dict(r2=0.0021, r2_adj=0.0007, n_obs=705)
+
+        sig = interpretar_modelo(coef, {**base, "f_pvalue": 0.0004}, "NT_GER")
+        self.assertIn("O modelo é globalmente significativo (F, p < 0,001)", sig)
+
+        limite = interpretar_modelo(coef, {**base, "f_pvalue": 0.05}, "NT_GER")
+        self.assertIn("não é globalmente significativo ao nível de 5% (F, p 0,050)", limite)
+
+        nao = interpretar_modelo(coef, {**base, "f_pvalue": 0.31}, "NT_GER")
+        self.assertIn("não é globalmente significativo ao nível de 5% (F, p 0,310)", nao)
+        self.assertNotIn("O modelo é globalmente significativo", nao)
+
+        sem_p = interpretar_modelo(coef, dict(base), "NT_GER")
+        nan_p = interpretar_modelo(coef, {**base, "f_pvalue": float("nan")}, "NT_GER")
+        for txt in (sem_p, nan_p):
+            self.assertNotIn("globalmente", txt)
+            self.assertIn("médias de cursos", txt)
+
+        for txt in (sig, limite, nao, sem_p, nan_p):
+            self.assertIsNone(self.PROIBIDO.search(txt))
+
 
 class TestSupabaseClient(unittest.TestCase):
     """fetch_table com um cliente falso: paginação, nulos e reconexão."""
