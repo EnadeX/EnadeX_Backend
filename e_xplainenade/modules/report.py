@@ -16,6 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from fpdf import FPDF
 
+from modules.modeling import LIMIAR_MAGNITUDE
+
 # PDFs gerados em runtime ficam em local/outputs/ (pasta não versionada).
 _OUTPUT_DIR = Path(__file__).parent.parent / "local" / "outputs"
 
@@ -360,17 +362,23 @@ def generate_report(
     if coef is not None:
         pdf.titulo_secao("2", f"Efeito de cada fator na {y_label}")
 
+        # Inferencia de referencia: erro-padrao robusto HC3 (p_valor_robusto e IC robusto).
+        # Sem a coluna robusta (Streamlit), cai no classico e o PDF diz isso.
+        robusto = "p_valor_robusto" in coef.columns and "ic_inf_95_robusto" in coef.columns
+        sufixo = "HC3" if robusto else "classico"
         pdf.caixa_contexto(
             "Como ler esta tabela:\n"
-            "  Efeito: diferenca media na nota do curso associada a um nivel a mais neste fator\n"
+            "  Efeito: diferenca media na nota associada a uma unidade do fator: um nivel a mais na media\n"
+            "    do curso (escalas) ou a passagem de 0% para 100% dos estudantes do curso (proporcoes e\n"
+            "    atributos 0/1)\n"
             "  Direcao: se a associacao e positiva (↑) ou negativa (↓)\n"
-            "  p < 0,05?: 'Sim' = coeficiente estatisticamente distinguivel de zero\n"
-            "  IC 95%: intervalo de confianca de 95% para o coeficiente"
+            f"  p < 0,05?: 'Sim' = coeficiente distinguivel de zero, com erro-padrao {'robusto HC3' if robusto else 'classico'}\n"
+            f"  P-valor e IC 95%: calculados com erro-padrao {'robusto HC3' if robusto else 'classico'}"
         )
 
         # Cabeçalho
-        widths = [62, 22, 22, 22, 18, 34]
-        headers = ["Fator", "Efeito", "Direcao", "p < 0,05?", "P-valor", "IC 95%"]
+        widths = [62, 22, 22, 22, 22, 32]
+        headers = ["Fator", "Efeito", "Direcao", "p < 0,05?", f"P-valor ({sufixo})", f"IC 95% ({sufixo})"]
         for h, w in zip(headers, widths):
             pdf.th(h, w)
         pdf.ln()
@@ -381,10 +389,13 @@ def generate_report(
                 continue
             label = " x ".join(CODE_TO_LABEL.get(p, p) for p in var.split(":")) \
                     if ":" in var else CODE_TO_LABEL.get(var, var)
-            c, p  = row["coeficiente"], row["p_valor"]
+            c = row["coeficiente"]
+            p = row["p_valor_robusto"] if robusto else row["p_valor"]
+            lo = row["ic_inf_95_robusto"] if robusto else row["ic_inf_95"]
+            hi = row["ic_sup_95_robusto"] if robusto else row["ic_sup_95"]
             sig   = p < 0.05
             p_str = "< 0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
-            ic    = f"[{row['ic_inf_95']:.2f} ; {row['ic_sup_95']:.2f}]"
+            ic    = f"[{lo:.2f} ; {hi:.2f}]"
             fill  = (212, 237, 218) if sig else (255, 255, 255)
 
             vals = [
@@ -403,7 +414,7 @@ def generate_report(
         pdf.ln(2)
         pdf.set_font(pdf._f, size=8)
         pdf.set_text_color(*_COR_CINZA)
-        pdf.cell(0, 5, "Legenda: verde = estatisticamente distinguivel de zero (p < 0,05)  |  "
+        pdf.cell(0, 5, f"Legenda: verde = distinguivel de zero (p < 0,05, erro-padrao {'robusto HC3' if robusto else 'classico'})  |  "
                        "IC 95% = intervalo de confianca de 95%",
                  new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(*_COR_TITULO)
@@ -552,7 +563,8 @@ def generate_report(
                 msg_sw = (
                     f"Indicios de nao-normalidade dos residuos "
                     f"(Shapiro-Wilk p {_pfmt(diag['shapiro_pvalue'])}). "
-                    f"Intervalos de confianca e p-valores podem estar afetados. "
+                    f"Intervalos de confianca e p-valores podem estar afetados (o erro-padrao "
+                    f"robusto HC3 corrige apenas a heterocedasticidade, nao a ausencia de normalidade). "
                     f"Verifique outliers ou considere transformacao da variavel dependente."
                 )
                 pdf.caixa_destaque(msg_sw, (255, 243, 205))
@@ -599,16 +611,19 @@ def generate_report(
             "eficiente sob uma condicao especifica sobre o erro (Dickens, 1990; Solon, "
             "Haider e Wooldridge, 2013). Por isso o mesmo modelo foi ajustado tambem sem "
             f"pesos (OLS) e com erros-padrao robustos a heterocedasticidade ({cov_type}).\n\n"
-            "Linhas em amarelo: o fator muda de sinal entre WLS e OLS, ou muda de "
-            "significancia (p < 0,05) entre as duas versoes robustas."
+            "Linhas em amarelo: o fator muda de sinal entre WLS e OLS, muda de "
+            "significancia (p < 0,05) entre as duas versoes robustas, ou tem magnitude "
+            f"diferente em mais de {LIMIAR_MAGNITUDE*100:.0f}% (Dif. rel. = |WLS - OLS| / maior dos dois "
+            "coeficientes, em modulo). WLS e OLS nao formam um intervalo de confianca: os dois "
+            "ajustes sao reportados lado a lado."
         )
 
         def _pf(p: float) -> str:
             return "< 0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
 
-        widths_s = [52, 20, 18, 20, 20, 18, 20, 12]
+        widths_s = [46, 18, 15, 19, 18, 15, 19, 14, 16]
         headers_s = ["Fator", "Coef WLS", "p WLS", f"p WLS {cov_type}",
-                     "Coef OLS", "p OLS", f"p OLS {cov_type}", "Muda?"]
+                     "Coef OLS", "p OLS", f"p OLS {cov_type}", "Dif. rel.", "Muda?"]
         for h, w in zip(headers_s, widths_s):
             pdf.th(h, w)
         pdf.ln()
@@ -619,15 +634,19 @@ def generate_report(
                 continue
             label = " x ".join(CODE_TO_LABEL.get(p, p) for p in var.split(":")) \
                     if ":" in var else CODE_TO_LABEL.get(var, var)
-            diverge = bool(row["sinal_diverge"]) or bool(row["signif_diverge"])
+            mag = bool(row["magnitude_diverge"]) if "magnitude_diverge" in comp.columns else False
+            diverge = bool(row["sinal_diverge"]) or bool(row["signif_diverge"]) or mag
+            motivos = [m for m, f in (("sinal", row["sinal_diverge"]), ("signif.", row["signif_diverge"]),
+                                      ("magnit.", mag)) if f]
             fill = (255, 243, 205) if diverge else (255, 255, 255)
             vals = [
                 label[:30],
                 f"{row['coef_wls']:+.2f}", _pf(row["p_wls"]), _pf(row["p_wls_robust"]),
                 f"{row['coef_ols']:+.2f}", _pf(row["p_ols"]), _pf(row["p_ols_robust"]),
-                "Sim" if diverge else "Nao",
+                f"{row['dif_rel']*100:.0f}%" if "dif_rel" in comp.columns else "-",
+                ", ".join(motivos) if diverge else "Nao",
             ]
-            aligns = ["L", "C", "C", "C", "C", "C", "C", "C"]
+            aligns = ["L", "C", "C", "C", "C", "C", "C", "C", "C"]
             for v, w, a in zip(vals, widths_s, aligns):
                 pdf.td(v, w, a, fill_color=fill)
             pdf.ln()
@@ -636,7 +655,7 @@ def generate_report(
         interp_sens = session.get("interpretacao_sensibilidade", "")
         if interp_sens:
             pdf.caixa_destaque(_strip_inline(interp_sens),
-                               (255, 243, 205) if "Mudam" in interp_sens else (212, 237, 218))
+                               (212, 237, 218) if interp_sens.startswith("Os resultados são robustos") else (255, 243, 205))
 
         diag_ols = session.get("diagnostics_ols")
         if diag_ols:
@@ -739,7 +758,8 @@ def generate_report(
         limitacoes.append(
             "Variaveis das interacoes centradas na media dos cursos: o coeficiente de "
             "cada efeito principal e o efeito quando a outra variavel esta na media, "
-            "e o intercepto e o valor predito no curso medio."
+            "e o intercepto e o valor predito para o curso medio nessas variaveis, com os demais "
+            "preditores em zero."
         )
     if filtros.get("min_alunos"):
         limitacoes.append(
@@ -788,7 +808,7 @@ def generate_report(
             rastro += "  Centragem: " + ", ".join(
                 f"{k}={v:.4f}" for k, v in medias_c.items()) + "\n"
         rastro += (
-            f"  Base (SHA-256): {config['hash_base_sha256']}\n"
+            f"  Base (SHA-256, algoritmo v{config.get('hash_versao_algoritmo', '1')}): {config['hash_base_sha256']}\n"
             "  Versoes: " + ", ".join(f"{k} {v}" for k, v in versoes.items()) + "\n"
             f"  Fonte: {config.get('fonte_dados', 'N/A')}"
         )

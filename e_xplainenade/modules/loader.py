@@ -100,9 +100,11 @@ def _enrich(df: pd.DataFrame) -> pd.DataFrame:
     Variáveis nominais → binárias/dummies:
       QE_ACAO_AFIRM    nominal (A-E)  →  QE_ACAO_AFIRM_BIN: 0=Sem cota/1=Qualquer cota
       CO_TURNO         nominal (1-4)  →  3 dummies (ref=Matutino):
-                                          CO_TURNO_V (Vespertino)
-                                          CO_TURNO_N (Noturno)
-                                          CO_TURNO_I (Integral)
+                                          CO_TURNO_V (Vespertino, código 2)
+                                          CO_TURNO_I (Integral,   código 3)
+                                          CO_TURNO_N (Noturno,    código 4)
+      Dicionário INEP ENADE 2021 (CO_TURNO_GRADUACAO): 1=Matutino, 2=Vespertino,
+      3=Integral, 4=Noturno.
     """
     # QE_FAM_SUPERIOR: ENADE codifica 1=Sim, 2=Não — convenção inversa à binária padrão
     if "QE_FAM_SUPERIOR" in df.columns:
@@ -122,8 +124,8 @@ def _enrich(df: pd.DataFrame) -> pd.DataFrame:
         _t = pd.to_numeric(df["CO_TURNO"], errors="coerce")
         _na = _t.isna()
         df["CO_TURNO_V"] = _t.where(_na, (_t == 2).astype("float64"))
-        df["CO_TURNO_N"] = _t.where(_na, (_t == 3).astype("float64"))
-        df["CO_TURNO_I"] = _t.where(_na, (_t == 4).astype("float64"))
+        df["CO_TURNO_N"] = _t.where(_na, (_t == 4).astype("float64"))
+        df["CO_TURNO_I"] = _t.where(_na, (_t == 3).astype("float64"))
 
     return df
 

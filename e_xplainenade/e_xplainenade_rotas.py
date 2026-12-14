@@ -44,7 +44,7 @@ from modules.modeling import (
 )
 from modules.multicollinearity import compute_vif
 from modules.report import generate_report
-from modules.reprodutibilidade import descrever_aleatoriedade, hash_dataframe, versoes
+from modules.reprodutibilidade import HASH_VERSAO_ALGORITMO, descrever_aleatoriedade, hash_dataframe, versoes
 from modules.residuals import (
     diagnose_weighting, get_qqplot_data, get_residuals_plot_data, run_diagnostics,
 )
@@ -190,6 +190,7 @@ def _computar(req: HipoteseRequest) -> dict:
         "n_cursos_base": len(df),
         "n_obs_modelo": metrics["n_obs"],
         "hash_base_sha256": hash_dataframe(df_fit, hyp.variables() + ["QT_ALUNOS"]),
+        "hash_versao_algoritmo": HASH_VERSAO_ALGORITMO,
         "cov_type": COV_TYPE_ROBUSTO,
         "medias_centragem": medias_centragem,
         "aleatoriedade": descrever_aleatoriedade(metrics["n_obs"])

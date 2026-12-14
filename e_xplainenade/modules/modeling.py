@@ -113,6 +113,14 @@ def fit_ols(
 
 COV_TYPE_ROBUSTO = "HC3"  # conservador para n ≈ 700 cursos
 
+# Diferença relativa de magnitude (WLS × OLS) acima da qual o termo é sinalizado.
+# dif_rel = |coef_wls − coef_ols| / max(|coef_wls|, |coef_ols|), isto é, o quanto o menor
+# coeficiente se afasta do maior em fração do maior (0 = iguais; 1 = um é zero ou sinais opostos).
+# 0,25 = um dos ajustes estima pelo menos 33% a mais que o outro (1/(1−0,25)). Valor
+# convencional de "mudança material", não derivado de teste estatístico: o limiar é
+# uma regra de triagem e deve ser reportado junto com os dois ajustes.
+LIMIAR_MAGNITUDE = 0.25
+
 
 def fit_variants(
     hypothesis: HypothesisConfig,
@@ -141,9 +149,10 @@ def fit_variants(
 
 def get_comparison_table(variants: Dict[str, RegressionResultsWrapper]) -> pd.DataFrame:
     """
-    Uma linha por termo do modelo: coef/EP/p de cada variante, mais duas flags —
-    `sinal_diverge` (WLS × OLS com sinais opostos) e `signif_diverge` (o termo
-    é significativo a 5% em um dos ajustes robustos e não no outro).
+    Uma linha por termo do modelo: coef/EP/p de cada variante, mais três flags —
+    `sinal_diverge` (WLS × OLS com sinais opostos), `signif_diverge` (o termo
+    é significativo a 5% em um dos ajustes robustos e não no outro) e
+    `magnitude_diverge` (`dif_rel` > LIMIAR_MAGNITUDE; ver a constante).
     """
     rows = []
     for term in variants["wls"].params.index:
@@ -154,6 +163,9 @@ def get_comparison_table(variants: Dict[str, RegressionResultsWrapper]) -> pd.Da
             r[f"p_{k}"] = float(res.pvalues[term])
         r["sinal_diverge"] = bool(np.sign(r["coef_wls"]) != np.sign(r["coef_ols"]))
         r["signif_diverge"] = bool((r["p_wls_robust"] < 0.05) != (r["p_ols_robust"] < 0.05))
+        maior = max(abs(r["coef_wls"]), abs(r["coef_ols"]))
+        r["dif_rel"] = float(abs(r["coef_wls"] - r["coef_ols"]) / maior) if maior > 0 else 0.0
+        r["magnitude_diverge"] = bool(r["dif_rel"] > LIMIAR_MAGNITUDE)
         rows.append(r)
     return pd.DataFrame(rows)
 
@@ -166,13 +178,15 @@ def get_coefficients_table(
     Extrai tabela de coeficientes com p-valores e IC 95%.
 
     Se `robust_result` (o mesmo modelo ajustado com cov_type robusto) for
-    passado, acrescenta as colunas `erro_padrao_robusto` e `p_valor_robusto`.
+    passado, acrescenta `erro_padrao_robusto`, `p_valor_robusto` e o IC 95% robusto
+    (`ic_inf_95_robusto`, `ic_sup_95_robusto`). A inferência de referência é a robusta (HC3);
+    p e IC clássicos ficam como informação secundária.
 
     Returns
     -------
     pd.DataFrame
         Colunas: variável, coeficiente, erro_padrao, t_stat, p_valor, ic_inf, ic_sup
-        (+ erro_padrao_robusto, p_valor_robusto)
+        (+ erro_padrao_robusto, p_valor_robusto, ic_inf_95_robusto, ic_sup_95_robusto)
     """
     summary = result.summary2().tables[1].reset_index()
     summary.columns = ["variavel", "coeficiente", "erro_padrao", "t_stat",
@@ -180,6 +194,9 @@ def get_coefficients_table(
     if robust_result is not None:
         summary["erro_padrao_robusto"] = summary["variavel"].map(robust_result.bse).astype(float)
         summary["p_valor_robusto"] = summary["variavel"].map(robust_result.pvalues).astype(float)
+        ic = robust_result.conf_int()
+        summary["ic_inf_95_robusto"] = summary["variavel"].map(ic[0]).astype(float)
+        summary["ic_sup_95_robusto"] = summary["variavel"].map(ic[1]).astype(float)
     return summary
 
 

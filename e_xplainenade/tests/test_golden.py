@@ -119,10 +119,10 @@ class TestGolden(unittest.TestCase):
                     self._comparar(esperado, j[campo], f"{nome}.{campo}")
                 rep = j["reprodutibilidade"]
                 self.assertEqual(rep["n_cursos_base"], ref["n_cursos_base"])
-                # O hash depende do formato com que o pandas imprime os floats: só é comparável
-                # quando as versões das bibliotecas são as mesmas da rodada que o gerou.
-                if all(VERSOES[k] == v for k, v in ref["versoes"].items()):
-                    self.assertEqual(rep["hash_base_sha256"], ref["hash_base_sha256"], f"{nome}: hash da base")
+                # Desde o algoritmo "2" o hash não depende da formatação do pandas/numpy:
+                # é comparado SEMPRE, em qualquer ambiente.
+                self.assertEqual(rep["hash_versao_algoritmo"], "2")
+                self.assertEqual(rep["hash_base_sha256"], ref["hash_base_sha256"], f"{nome}: hash da base")
 
     def test_resultado_deterministico(self):
         pedido = GOLDEN["03_completo"]["pedido"]

@@ -121,7 +121,7 @@ CODE_TO_LABEL["CURSO_SI"]          = "Curso: Sistemas de Informação (vs Ciênc
 
 # Labels para valores categóricos — exibição na UI e no relatório
 VALUE_LABELS = {
-    "CO_TURNO": {1: "Matutino", 2: "Vespertino", 3: "Noturno", 4: "Integral"},
+    "CO_TURNO": {1: "Matutino", 2: "Vespertino", 3: "Integral", 4: "Noturno"},
     "CO_CATEGAD": {
         1: "Fed. Pública", 2: "Est. Pública", 3: "Mun. Pública",
         4: "Privada c/fins", 5: "Privada s/fins",
@@ -204,6 +204,25 @@ X_OPTS = {
     "Turno: Integral (vs Matutino)":   "CO_TURNO_I",         # proporção do curso no turno integral (0-1)
     "Curso: Sistemas de Informação (vs Ciência da Computação)": "CURSO_SI",  # 1=SI (4006) / 0=CC (4004, referência)
 }
+
+# Tipo de cada preditor, para o texto automático dizer o que "uma unidade" significa:
+#   ordinal           média do curso numa escala de níveis (1 nível a mais na média do curso)
+#   proporcao         fração do curso (0-1) na categoria: o coeficiente compara 0% × 100%
+#   binaria_de_curso  atributo do curso (0/1), não uma média nem proporção de estudantes
+TIPO_VARIAVEL = {
+    "QE_RENDA": "ordinal", "QE_ESC_MAE": "ordinal", "QE_ESC_PAI": "ordinal",
+    "QE_TRABALHO": "ordinal", "QE_HORAS_ESTUDO": "ordinal",
+    "QE_FAM_SUPERIOR": "proporcao", "QE_ACAO_AFIRM_BIN": "proporcao",
+    "QE_TIPO_EM_BIN": "proporcao", "TP_SEXO": "proporcao",
+    "CO_TURNO_V": "proporcao", "CO_TURNO_N": "proporcao", "CO_TURNO_I": "proporcao",
+    "TP_CATEGAD_BIN": "binaria_de_curso", "CURSO_SI": "binaria_de_curso",
+}
+
+
+def tipo_variavel(code: str) -> str:
+    """'ordinal', 'proporcao' ou 'binaria_de_curso' (desconhecida → 'ordinal', o caso genérico)."""
+    return TIPO_VARIAVEL.get(code, "ordinal")
+
 
 CODE_TO_UI_LABEL = {v: k for k, v in X_OPTS.items()}
 CODE_TO_UI_LABEL.update({v: k for k, v in Y_OPTS.items()})

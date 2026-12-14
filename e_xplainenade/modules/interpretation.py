@@ -10,7 +10,8 @@ from typing import Dict, Optional, Tuple
 
 import pandas as pd
 
-from config.variable_map import CODE_TO_LABEL, CODE_TO_UI_LABEL
+from config.variable_map import CODE_TO_LABEL, CODE_TO_UI_LABEL, tipo_variavel
+from modules.modeling import LIMIAR_MAGNITUDE
 from modules.multicollinearity import VIF_MODERADO, VIF_SEVERO
 
 
@@ -23,6 +24,35 @@ def p_fmt(p: float) -> str:
     if p < 0.001:
         return "< 0,001"
     return f"{p:.3f}".replace(".", ",")
+
+
+def _frase_efeito(var: str, coef: float, y_label: str) -> str:
+    """Frase sobre o tamanho do efeito, conforme o tipo da variável (ordinal/proporção/binária de curso)."""
+    mais = "mais" if coef > 0 else "menos"
+    maior = "maior" if coef > 0 else "menor"
+    ab = abs(coef)
+    tipo = tipo_variavel(var)
+    if tipo == "proporcao":
+        por10 = f"{ab / 10:.2f}"
+        return (
+            f"Cursos com 100% dos estudantes nessa categoria, comparados a cursos com 0%, "
+            f"diferem em {ab:.2f} pontos na {y_label} (os primeiros têm nota média {maior}), o que "
+            f"equivale a {por10} ponto para cada 10 pontos percentuais."
+        )
+    if tipo == "binaria_de_curso":
+        if var == "CURSO_SI":
+            return (
+                f"Os cursos de SI diferem em {ab:.2f} pontos dos de CC na {y_label} (SI tem nota média {maior}), "
+                f"com os outros fatores iguais; a diferença reúne a diferença entre as provas e "
+                f"eventuais diferenças de desempenho, que os dados não permitem separar."
+            )
+        return (
+            f"Cursos com valor 1 neste atributo diferem em {ab:.2f} pontos dos de valor 0 na "
+            f"{y_label} (o grupo 1 tem nota média {maior}), com os outros fatores iguais."
+        )
+    return (
+        f"Um nível a mais na média do curso se associa a {ab:.2f} pontos {mais} na {y_label}."
+    )
 
 
 def interpretar_modelo(
@@ -45,34 +75,37 @@ def interpretar_modelo(
         f"agregado por curso), não o efeito sobre um estudante individual.\n"
     ]
 
+    # A inferência de referência é a robusta (HC3), quando a tabela a traz.
+    col_p = "p_valor_robusto" if "p_valor_robusto" in coef_table.columns else "p_valor"
+    base_p = "erro-padrão robusto HC3" if col_p == "p_valor_robusto" else "erro-padrão clássico"
+
     sig_main, sig_inter, nao_sig = [], [], []
     for _, row in coef_table.iterrows():
         var = str(row["variavel"])
         if var == "Intercept":
             continue
-        if row["p_valor"] < 0.05:
+        if row[col_p] < 0.05:
             (sig_inter if ":" in var else sig_main).append(row)
         else:
             nao_sig.append(row)
 
     if sig_main:
-        linhas.append("**Efeitos principais estatisticamente significativos (p < 0,05):**")
+        linhas.append(f"**Efeitos principais estatisticamente significativos (p < 0,05, {base_p}):**")
         for row in sig_main:
-            coef, p = row["coeficiente"], row["p_valor"]
-            lbl = label(str(row["variavel"]))
+            coef, p = row["coeficiente"], row[col_p]
+            var = str(row["variavel"])
+            lbl = label(var)
             sinal = "positiva" if coef > 0 else "negativa"
-            movimento = "um aumento médio" if coef > 0 else "uma redução média"
             linhas.append(
                 f"• **{lbl}** apresenta associação {sinal} estatisticamente distinguível de zero "
                 f"(β = {coef:+.2f}, p {p_fmt(p)}). "
-                f"Cada nível adicional está associado a {movimento} de "
-                f"{abs(coef):.2f} pontos na {y_label}."
+                + _frase_efeito(var, coef, y_label)
             )
 
     if sig_inter:
         linhas.append("\n**Interações estatisticamente significativas:**")
         for row in sig_inter:
-            coef, p = row["coeficiente"], row["p_valor"]
+            coef, p = row["coeficiente"], row[col_p]
             parts = str(row["variavel"]).split(":")
             la, lb = label(parts[0]), label(parts[1])
             if coef < 0:
@@ -95,7 +128,7 @@ def interpretar_modelo(
         )
         if nomes:
             linhas.append(
-                f"\n**Sem evidência estatística de associação (p ≥ 0,05):** {nomes}. "
+                f"\n**Sem evidência estatística de associação (p ≥ 0,05, {base_p}):** {nomes}. "
                 f"Não foi encontrada associação estatisticamente distinguível de zero "
                 f"entre esses fatores e a {y_label}, nesta amostra."
             )
@@ -109,7 +142,8 @@ def interpretar_modelo(
             f"\n**Variáveis centradas na média:** {lista}. Com as variáveis da "
             f"interação centradas, o coeficiente de cada efeito principal é o efeito "
             f"quando a outra variável está na média dos cursos, e o intercepto é o "
-            f"valor predito no curso médio. O teste do termo de interação não muda."
+            f"valor predito para o curso médio nessas variáveis, com os demais "
+            f"preditores em zero. O teste do termo de interação não muda."
         )
 
     return "\n".join(linhas)
@@ -120,16 +154,29 @@ def _rotulo_termo(var: str) -> str:
 
 
 def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "HC3") -> str:
-    """Frase-resumo da comparação WLS × OLS (clássico × robusto)."""
+    """
+    Frase-resumo da comparação WLS × OLS (clássico × robusto).
+
+    "Robustos à ponderação" só aparece se não houver divergência de sinal, de
+    significância NEM de magnitude (|WLS − OLS| / maior > LIMIAR_MAGNITUDE).
+    WLS e OLS não formam um intervalo de confiança: os dois ajustes são
+    reportados lado a lado.
+    """
     termos = comparison_table[comparison_table["variavel"] != "Intercept"]
     sinal = termos[termos["sinal_diverge"]]
     signif = termos[termos["signif_diverge"]]
+    if "magnitude_diverge" in termos.columns:
+        magn = termos[termos["magnitude_diverge"] & ~termos["sinal_diverge"]]
+    else:
+        magn = termos.iloc[0:0]
+    limiar = f"{LIMIAR_MAGNITUDE * 100:.0f}%".replace(".", ",")
 
-    if sinal.empty and signif.empty:
+    if sinal.empty and signif.empty and magn.empty:
         return (
             f"Os resultados são robustos à ponderação: nenhum fator muda de sinal "
             f"entre o WLS (ponderado por QT_ALUNOS) e o OLS sem pesos, nem de "
-            f"significância a 5% com erros-padrão robustos ({cov_type})."
+            f"significância a 5% com erros-padrão robustos ({cov_type}), e a magnitude dos "
+            f"coeficientes difere em no máximo {limiar} entre os dois ajustes."
         )
 
     # Inversão de sinal só pesa na conclusão se o termo for significativo em
@@ -147,7 +194,7 @@ def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "H
             f"Também mudam de sinal, mas sem significância em nenhum dos ajustes "
             f"(estimativas próximas de zero, a conclusão não muda): {nomes}."
         )
-    if sinal_relevante.empty and signif.empty:
+    if sinal_relevante.empty and signif.empty and magn.empty:
         return " ".join(partes)
     if not signif.empty:
         itens = [
@@ -159,9 +206,20 @@ def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "H
             f"Mudam de significância a 5% com erros-padrão robustos ({cov_type}): "
             + "; ".join(itens) + "."
         )
+    if not magn.empty:
+        itens = [
+            f"**{_rotulo_termo(r['variavel'])}** (WLS {r['coef_wls']:+.2f}, OLS {r['coef_ols']:+.2f}, "
+            f"diferença relativa de {r['dif_rel'] * 100:.0f}%)"
+            for _, r in magn.iterrows()
+        ]
+        so_magnitude = sinal_relevante.empty and signif.empty
+        prefixo = ("Sinal e significância se mantêm, mas a" if so_magnitude else "A")
+        partes.append(
+            f"{prefixo} magnitude muda mais que o limiar de {limiar} para: " + "; ".join(itens) + "."
+        )
     partes.append(
-        "Para esses fatores, a conclusão depende da ponderação — reporte os dois "
-        "ajustes e interprete com cautela."
+        "Para esses fatores, o valor do coeficiente depende da ponderação. Os dois "
+        "ajustes são reportados lado a lado; interprete com cautela."
     )
     return " ".join(partes)
 

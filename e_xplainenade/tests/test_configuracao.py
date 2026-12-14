@@ -28,7 +28,7 @@ B = ["QE_RENDA", "QE_ESC_MAE", "QE_HORAS_ESTUDO"]
 CORPO = {"y": "NT_GER", "x_vars": B}
 CHAVES_ESPERADAS = {
     "exec_id", "gerado_em", "y", "x_vars", "interactions", "formula", "avisos",
-    "fonte_dados", "filtros", "funil_cursos", "n_cursos_base", "n_obs_modelo", "hash_base_sha256",
+    "fonte_dados", "filtros", "funil_cursos", "n_cursos_base", "n_obs_modelo", "hash_base_sha256", "hash_versao_algoritmo",
     "cov_type", "medias_centragem", "aleatoriedade", "versoes",
 }
 

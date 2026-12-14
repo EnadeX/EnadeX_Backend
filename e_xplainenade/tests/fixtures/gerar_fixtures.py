@@ -61,6 +61,20 @@ def _pedido(resposta: dict, cenario: dict) -> dict:
     }
 
 
+def atualizar_hashes(golden: dict) -> None:
+    """Recalcula só `hash_base_sha256` de cada cenário (algoritmo "2"), offline, sobre a base congelada."""
+    from unittest import mock
+
+    sys.path.insert(0, str(AQUI.parent))
+    import test_golden as tg
+
+    with mock.patch.dict(loader._supabase_cache, tg._cache_offline(), clear=True):
+        cliente = tg._cliente()
+        for nome, ref in golden.items():
+            j = cliente.post("/api/e-xplainenade/hipotese", json=ref["pedido"]).json()
+            ref["hash_base_sha256"] = j["reprodutibilidade"]["hash_base_sha256"]
+
+
 def main():
     df = loader.get_dataset_from_supabase()
     destino = AQUI / "base_705_cursos.csv"
@@ -82,6 +96,9 @@ def main():
             "n_cursos_base": rep["n_cursos_base"],
             "versoes": {k: rep["versoes"][k] for k in ("pandas", "numpy", "statsmodels", "scipy", "patsy")},
         }
+    # O hash usa o algoritmo "2" (modules/reprodutibilidade.py), diferente do da rodada v2 original
+    # (to_csv do pandas): recalcula-o sobre a base congelada pela própria API.
+    atualizar_hashes(golden)
     saida = AQUI / "golden_v2.json"
     saida.write_text(json.dumps(golden, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{saida.name}: {len(golden)} cenários, {saida.stat().st_size / 1024:.0f} KB")
