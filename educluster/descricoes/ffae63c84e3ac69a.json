@@ -1,0 +1,8 @@
+{
+  "disponivel": true,
+  "tipo": "estudantes",
+  "modelo": "gemini-2.5-flash",
+  "descricao": "Prezados gestores de curso e membros da banca de TCC,\n\nApresentamos a análise dos resultados de uma clusterização não supervisionada aplicada aos microdados do ENADE 2021, que agrupou 354.899 estudantes concluintes de todo o Brasil em dois perfis distintos com base em suas notas. O objetivo foi identificar padrões de desempenho sem pressuposições prévias sobre a estrutura dos dados.\n\n**Análise dos Perfis de Estudantes**\n\n**Perfil de Desempenho Básico (Cluster 0)**\nEste perfil, composto por 208.339 estudantes, é caracterizado por pontuações médias mais baixas em todas as componentes avaliadas. A nota da componente específica (29.5) superou marginalmente a da formação geral (24.33), contribuindo para uma nota geral de 28.22.\n\n**Perfil de Desempenho Consolidado (Cluster 1)**\nCom 146.560 estudantes, este perfil apresenta um desempenho notavelmente superior. A nota da componente específica (54.63) foi a mais alta, superando a da formação geral (43.86), resultando em uma nota geral de 51.95.\n\n**Qualidade da Clusterização**\n\nA análise das métricas indica uma separação moderada entre os clusters. O coeficiente de silhueta de 0.4557 sugere que, embora os grupos sejam distintos, não há uma separação forte, podendo haver sobreposição de características entre os perfis. As variáveis de clusterização (NT_GER, NT_FG, NT_CE) demonstram alta correlação, com 100% da variância total explicada por dois componentes principais, sugerindo que o desempenho nestas dimensões tende a se manifestar de forma interligada.",
+  "chave_cache": "ffae63c84e3ac69a",
+  "origem": "geracao"
+}

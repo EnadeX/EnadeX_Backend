@@ -124,6 +124,10 @@ docker compose --profile api up -d --build
 docker compose ps
 ```
 
+> No EnadeX, rode o mesmo comando dentro da pasta `enade_time/` (onde fica o
+> `docker-compose.yml`). A imagem monta o pacote `enade_time.api`, porque no
+> EnadeX os módulos importam `enade_time.api.*` (D12).
+
 Sobe `enade_postgres` **e** `enade_api` na mesma porta 8000. O serviço `api`
 fica atrás de um profile, então `docker compose up -d postgres` continua
 subindo só o banco. Sem hot reload — rebuild após alterar o código:

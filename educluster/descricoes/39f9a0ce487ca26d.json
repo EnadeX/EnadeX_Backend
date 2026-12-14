@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.6-flash",
+  "descricao": "Este gráfico divide os cursos de graduação do país em 7 grupos com características parecidas no ENADE 2021. Cada ponto representa um curso reunido conforme a presença dos inscritos, o desempenho nas provas e a avaliação dos alunos sobre a organização do ensino, as oportunidades de formação e a infraestrutura.\n\nO grupo 1 atinge as maiores notas nas duas partes da prova, com médias de 45,98 em conhecimentos gerais e 56,23 na parte específica. O grupo 3 se destaca pela melhor avaliação feita pelos próprios alunos sobre as instalações e os professores. Por outro lado, o grupo 2 registra a menor nota na parte específica da prova e a menor satisfação dos estudantes com o curso. Já o grupo 0 apresenta a menor presença no exame, com 53% de comparecimento. Os dados mostram que uma excelente avaliação dada pelos estudantes nem sempre aparece acompanhada das notas mais altas no exame.",
+  "chave_cache": "39f9a0ce487ca26d",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T12:04:28+00:00"
+}

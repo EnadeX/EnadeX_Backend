@@ -1,0 +1,63 @@
+{
+  "tipo": "cursos",
+  "chave_esperada": "b0fa00b267f58479",
+  "fonte": "https://enadex.org/api/educluster/cursos/clusters em 2026-12-05",
+  "contexto": {
+    "perfis": [
+      {
+        "Cluster_ID": 0,
+        "NT_FG": 32.08,
+        "NT_CE": 36.45,
+        "tx_presenca": 0.75,
+        "ODP": 4.9,
+        "OPORT": 4.58,
+        "INFRA": 4.71,
+        "cursos": 1272,
+        "estudantes": 131690
+      },
+      {
+        "Cluster_ID": 1,
+        "NT_FG": 42.51,
+        "NT_CE": 51.38,
+        "tx_presenca": 0.79,
+        "ODP": 5.19,
+        "OPORT": 4.91,
+        "INFRA": 4.99,
+        "cursos": 1113,
+        "estudantes": 61466
+      },
+      {
+        "Cluster_ID": 2,
+        "NT_FG": 31.64,
+        "NT_CE": 39.86,
+        "tx_presenca": 0.86,
+        "ODP": 5.5,
+        "OPORT": 5.27,
+        "INFRA": 5.39,
+        "cursos": 1447,
+        "estudantes": 123076
+      }
+    ],
+    "metricas": {
+      "n_cursos": 3832,
+      "n_estudantes": 316232,
+      "k": 3,
+      "silhouette": 0.2505,
+      "variancia_explicada_2d": 0.7397,
+      "variancia_por_componente": [
+        0.457,
+        0.2827,
+        0.1489,
+        0.0614,
+        0.0363,
+        0.0138
+      ],
+      "ari_contra_area": 0.0536
+    },
+    "dimensoes": {
+      "ODP": "Organizacao Didatico Pedagogica",
+      "OPORT": "Oportunidades de Ampliacao da Formacao",
+      "INFRA": "Infraestrutura"
+    }
+  }
+}

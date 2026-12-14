@@ -14,7 +14,6 @@ from educluster.educluster_config import (
     ESPACOS_PERFIL_DESEMPENHO,
     K_MAXIMO,
     K_MINIMO,
-    MODELO_GEMINI,
     N_INIT,
     RANDOM_STATE,
 )
@@ -161,18 +160,8 @@ def plotar_perfil(df_resultado: pd.DataFrame, nome_arquivo: str = "clusters_pca.
 
 
 def descrever_perfis_com_ia(perfil: pd.DataFrame) -> str:
-    chave = os.environ.get("GEMINI_API_KEY")
-    if not chave:
-        print("[educluster] GEMINI_API_KEY ausente, descricao automatica ignorada")
-        return ""
+    from educluster.educluster_interpretacao import GeracaoIndisponivel, gerar_texto
 
-    try:
-        import google.generativeai as genai
-    except ImportError:
-        print("[educluster] google-generativeai nao instalado, descricao automatica ignorada")
-        return ""
-
-    genai.configure(api_key=chave)
     prompt = (
         "Voce e um pesquisador em educacao superior. Analise os seguintes perfis de desempenho "
         "obtidos por clusterizacao sobre a base nacional completa de concluintes do ENADE 2021, "
@@ -183,14 +172,17 @@ def descrever_perfis_com_ia(perfil: pd.DataFrame) -> str:
     )
 
     try:
-        modelo = genai.GenerativeModel(MODELO_GEMINI)
-        resposta = modelo.generate_content(prompt).text
-        print("\n[educluster] DESCRICAO DOS PERFIS (Gemini)")
-        print(resposta)
-        return resposta
-    except Exception as erro:
-        print(f"[educluster] falha na descricao automatica: {erro}")
+        resposta, modelo = gerar_texto(prompt)
+    except GeracaoIndisponivel as motivo:
+        print(f"[educluster] {motivo}, descricao automatica ignorada")
         return ""
+    except Exception as erro:
+        print(f"[educluster] falha na descricao automatica: {type(erro).__name__}: {erro}")
+        return ""
+
+    print(f"\n[educluster] DESCRICAO DOS PERFIS ({modelo})")
+    print(resposta)
+    return resposta
 
 
 def avaliar_perfil(df_resultado: pd.DataFrame, espaco: str, diretorio_modelos: str = DIRETORIO_MODELO) -> dict:

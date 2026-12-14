@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.6-flash",
+  "descricao": "O gráfico reúne cursos de graduação do ENADE 2021 em quatro grupos com características parecidas. Ele mostra o desempenho dos estudantes no exame, a taxa de presença no dia do teste e a avaliação feita pelos alunos sobre o ensino, as oportunidades de formação e a infraestrutura da faculdade.\n\nO grupo 3 reúne 1.029 cursos e se destaca pelas maiores notas na prova. O grupo 1 conta com 850 cursos e registra a maior presença, de 88%, além das avaliações mais altas sobre a instituição. Os grupos 0, 1 e 2 têm notas parecidas na parte geral do exame, enquanto o grupo 0 e o grupo 3 apresentam avaliações parecidas sobre o curso. O grupo 2 reúne a menor presença e as avaliações mais baixas. De forma geral, os dados mostram que notas mais altas no exame não aparecem necessariamente juntas das melhores avaliações dadas pelos estudantes.",
+  "chave_cache": "b46addab541d0ede",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T12:03:50+00:00"
+}

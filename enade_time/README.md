@@ -1,4 +1,4 @@
-# ENADE-Time Distribuído
+# ENADE-Time
 
 > **Dentro do ecossistema EnadeX** — este subprojeto vive em `enade_time/` e
 > roda a partir da **raiz do EnadeX** com `PYTHONPATH=.` (mesmo padrão do
@@ -47,9 +47,11 @@ para visualização longitudinal e dos resultados do experimento de paralelismo.
    números de workers, identificando o ponto ótimo no hardware disponível.
 
 **Recorte do estudo:**
-- Cursos de Computação: `CO_GRUPO ∈ {40, 4004}`. É o **mesmo curso** — o INEP
-  mudou o código entre ciclos (40 em 2005/2008, 4004 de 2011 em diante), e o
-  pipeline trata os dois como equivalentes. Detalhes em
+- Cursos de Computação: `CO_GRUPO ∈ {40, 4004}`. Os dois códigos **não são
+  equivalentes**: o 40 (2005 e 2008) reúne toda a área de Computação, inclusive
+  Sistemas de Informação e Engenharia da Computação, e o 4004 (2011 em diante) é só
+  o bacharelado em Computação. O pipeline mantém o código original de cada edição,
+  sem recodificar (D2, revista em D19). Detalhes em
   [`docs/DICIONARIO_VARIAVEIS.md`](docs/DICIONARIO_VARIAVEIS.md).
 - Regiões: Norte e Nordeste (`CO_REGIAO_CURSO ∈ {1, 2}`).
 - Edições do ENADE: 2005, 2008, 2011, 2014, 2017, 2021.
@@ -170,11 +172,15 @@ python enade_time\enade_time_rotas.py
 O pool de conexões é criado na primeira requisição; com o Postgres fora do ar as
 rotas respondem 503 (com CORS) e voltam sozinhas quando o banco volta.
 
-Ou em container (sobe banco + API de uma vez):
+Ou em container (sobe banco + API de uma vez), a partir da pasta `enade_time/` do
+EnadeX (é onde fica o `docker-compose.yml`):
 
 ```powershell
 docker compose --profile api up -d --build
 ```
+
+A imagem monta o pacote `enade_time.api` (o mesmo nome usado na API central) e
+responde em `http://localhost:8000/api/health`.
 
 ### 4. Subir o frontend (em outro terminal)
 

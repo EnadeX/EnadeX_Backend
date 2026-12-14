@@ -1,4 +1,4 @@
-# Design Log — ENADE-Time Distribuído
+# Design Log — ENADE-Time
 
 **Projeto 4 — ENADE-Time · Critério B**
 Aluno responsável: **Lucas Eduardo Tavares Costa**
@@ -22,6 +22,8 @@ representatividade longitudinal (ciclos trienais da área).
 **Por quê:** manter fidelidade ao dado bruto e permitir auditoria por ano.
 **Consequência:** comparação longitudinal válida; o "mapa" da equivalência fica
 documentado em `DICIONARIO_VARIAVEIS.md`, não embutido como recodificação cega.
+**Revista em D19 (07/12/2026):** os dois códigos não são equivalentes; a
+consequência "comparação longitudinal válida" não se sustenta para 2005 e 2008.
 
 ## D3 — `CO_MODALIDADE` ausente em 2005/2008
 **Decisão:** quando a coluna não existe no `arq1`, criá-la com NULL.
@@ -284,6 +286,45 @@ rede não se concentre numa delas. Script `15_benchmark_carga.py`; tabela
   publicado a partir deles.
 
 ---
+
+## D18 — Estatística descritiva por curso-ano (25/11/2026)
+**Problema:** a D16 fixou o curso-ano (582) como unidade de análise, mas `desvio_padrao`,
+`media_min`, `media_max` e `media_geral` dos resumos ainda eram calculados sobre as 24.967
+linhas de inscrição (cada uma repete a média do curso) e só para a NT_FG. Na NT_FG por edição
+o desvio-padrão por inscrição era 7,97 / 6,38 / 5,23 / 6,03 / 6,04 / 5,80 contra 8,73 / 6,93 /
+6,26 / 6,90 / 6,83 / 6,41 por curso-ano: cursos grandes pesavam mais e a dispersão entre
+cursos saía subestimada. No painel, o indicador "Média NT GER" (37,14) era a média simples das
+seis médias anuais, uma média entre edições que o trabalho declara não comparáveis (o INEP não
+garante comparabilidade; 2005 e 2008 ainda misturam ingressantes).
+**Decisão:** `GET /analises/descritiva` devolve, por `nu_ano` e para NT_GER, NT_FG e NT_CE, n,
+média, desvio-padrão e variância amostrais, coeficiente de variação, mínimo, Q1, mediana, Q3 e
+máximo. A fato é reduzida a um registro por (`nu_ano`, `co_curso`) (`MAX` da média, igual em todo
+o par, ignorando nulos) antes de agregar; quartis por `PERCENTILE_CONT` (interpolação linear).
+Os resumos por região e UF ganham `desvio_padrao_{ger,fg,ce}_curso_ano` (aditivos). Os campos
+antigos continuam na resposta, marcados como legados no OpenAPI.
+**Verificação:** sem filtros, a rota reproduz a base publicada (`tests/dados/curso_ano_api_2026-11-25.csv`,
+582 pares, 568 com NT_GER) e a prévia do trabalho (2005: n = 110, média 33,11, DP 6,93; 2014:
+n = 66, média 43,59, DP 8,84), mais testes com dados sintéticos contra `statistics` (n = 1, nota
+nula, média zero, peso de inscrições). Diferença conhecida: NT_CE do curso 20239 em 2008 vale
+28,6938 na base publicada e 28,6937 no banco local (empate de arredondamento do NUMERIC(7,4)).
+
+## D19 — Códigos de grupo 40 e 4004 não são equivalentes (revisão da D2, 07/12/2026)
+**Problema:** a D2 tratou o 40 (2005 e 2008) e o 4004 (2011 em diante) como o mesmo curso.
+A conferência dos dicionários do INEP de 2005, 2008 e 2011 e dos microdados, feita em
+02/12/2026 durante a redação do TCC, mostrou que não são: o grupo 40 é a área inteira de
+Computação, com subáreas em 2008 (Ciência da Computação, Sistemas de Informação e Engenharia da
+Computação); o 4004 é "Computação (Bacharelado)", e Sistemas de Informação e Engenharia passam
+a grupos próprios. No recorte de 2008, são 61 cursos de Ciência da Computação, 98 de Sistemas
+de Informação e 6 de Engenharia da Computação; em 2005, que não registra a subárea, 59 dos 112
+cursos aparecem em 2008 como Sistemas de Informação. É a causa principal da queda de 165
+cursos (2008) para 81 (2011).
+**Decisão:** a base continua a v1.1, com o código original de cada edição; a não equivalência
+fica documentada aqui, no `README.md` e no `DICIONARIO_VARIAVEIS.md`, e é declarada como ameaça
+à validade no artigo do TCC (seções 3.2, 4.1 e 4.7). Restringir 2005 e 2008 à Ciência da
+Computação fica para uma v1.2, junto com a separação de concluintes e ingressantes.
+**Consequência:** médias e contagens de 2005 e 2008 não são comparáveis com as de 2011 em
+diante sem essa correção; o experimento de desempenho não é afetado, porque mede o tempo de
+processar os arquivos.
 
 ## Convenções de ambiente
 - Diretório oficial: `C:\Projetos\ENADE` (rodar **fora** do OneDrive).

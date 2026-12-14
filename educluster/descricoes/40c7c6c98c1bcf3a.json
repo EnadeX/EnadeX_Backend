@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.6-flash",
+  "descricao": "Este gráfico divide os cursos de graduação avaliados no ENADE 2021 em 2 grupos de perfil semelhante. Cada ponto representa um curso, posicionado de acordo com o desempenho dos estudantes nas provas, a presença no dia do exame e a opinião dos alunos sobre a faculdade.\n\nO grupo 0 reúne 1.982 cursos que se destacam pela presença de 85% dos estudantes e pelas avaliações mais altas na infraestrutura, nas oportunidades e na organização da graduação. O grupo 1 abrange 1.850 cursos com presença menor, de 75%, e notas de satisfação mais baixas dadas pelos próprios alunos. Já o desempenho nas provas de temas gerais e no conteúdo específico do curso é parecido nos dois grupos. Isso significa que a maior satisfação dos estudantes e a maior presença no exame aparecem juntas, mas sem notas superiores na prova.",
+  "chave_cache": "40c7c6c98c1bcf3a",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T12:00:08+00:00"
+}

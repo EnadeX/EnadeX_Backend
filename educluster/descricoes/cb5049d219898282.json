@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "estudantes",
+  "modelo": "gemini-3.6-flash",
+  "descricao": "O gráfico mostra o rendimento de 354.899 alunos no ENADE 2021, divididos em 2 grupos com base em suas notas. Os grupos não têm fronteiras nítidas e muitos estudantes ficam perto da divisa.\n\nEssa divisão separa apenas níveis de desempenho, e não tipos diferentes de estudantes, pois um grupo tem notas superiores ao outro em todas as partes da prova. O grupo 0 reúne 203.290 pessoas com notas mais baixas, enquanto o grupo 1 tem 151.609 pessoas com notas mais altas. Nos dois casos, os estudantes obtiveram notas melhores nas questões de múltipla escolha do que nas escritas. No grupo 1, a pontuação de múltipla escolha do curso foi 54,38 e a escrita foi 42,64. No grupo 0, essas pontuações foram de 32,42 e 18,78.",
+  "chave_cache": "cb5049d219898282",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T12:07:50+00:00"
+}

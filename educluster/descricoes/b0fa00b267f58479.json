@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.8-flash",
+  "descricao": "O gráfico reúne cursos avaliados no ENADE 2021 em três grandes grupos, de acordo com o desempenho na prova, a presença dos inscritos e a avaliação dada pelos estudantes à faculdade. Como essas características mudam de forma gradual, os grupos não têm fronteiras nítidas e muitos cursos ficam perto da divisa.\n\nO grupo 1 reúne os cursos com as notas mais altas no exame, enquanto o grupo 2 se destaca pelas melhores avaliações dos estudantes e pela maior presença, de 86%. Os grupos 0 e 2 têm notas parecidas nos temas gerais da prova, em torno de 32 pontos, mas o grupo 0 recebeu as notas mais baixas de satisfação dos alunos. No conjunto, nota-se que o bom resultado no teste e a alta satisfação dos estudantes não aparecem necessariamente juntos.",
+  "chave_cache": "b0fa00b267f58479",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T01:49:18+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.8-flash",
+  "descricao": "O gráfico reúne cursos de graduação em cinco grupos principais, aproximando aqueles com características semelhantes no exame de 2021. Cada ponto colorido representa um curso, levando em conta a presença dos inscritos, as notas dos formandos nas duas partes da prova e a avaliação que os próprios estudantes fizeram dos professores, das oportunidades oferecidas e da infraestrutura.\n\nO grupo 4 se destaca pelos melhores resultados no exame, com média de 52,21 pontos nas questões sobre o conteúdo da graduação. Em contrapartida, o grupo 1 concentra a maior quantidade de concluintes, somando 142.311 estudantes, mas apresenta notas mais baixas na avaliação. Já o grupo 2 alcançou a satisfação mais alta dos alunos quanto às instalações e ao ensino, embora tenha notas apenas intermediárias no teste. De maneira geral, o conjunto mostra que o alto desempenho na prova e a melhor avaliação dada pelos estudantes às faculdades não aparecem necessariamente juntos.",
+  "chave_cache": "b5093964b58ca25e",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T01:32:46+00:00"
+}

@@ -1,7 +1,7 @@
 """
 Modo ecossistema: o router do ENADE-Time incluído num `FastAPI()` sem lifespan,
 como o `api_main.py` central faria. Cobre o contrato com o frontend do grupo
-(`EnadeX_Frontend/app/enade-time`): prefixo `/api/enade-time`, 20 rotas GET, e
+(`EnadeX_Frontend/app/enade-time`): prefixo `/api/enade-time`, 21 rotas GET, e
 falhas de banco devolvidas como 503/500 **com cabeçalhos CORS** — um 500 sem
 CORS aparece no navegador como erro de rede e o dashboard não sabe o que houve.
 """
@@ -12,7 +12,6 @@ import psycopg2
 import pytest
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from enade_time.api import database
@@ -48,11 +47,25 @@ def client_central():
     return TestClient(_app_central())  # sem `with`: lifespan não roda, como no api_main
 
 
-def test_inventario_19_rotas_get_sob_o_prefixo():
-    rotas = [r for r in _app_central().routes if isinstance(r, APIRoute) and r.path.startswith(PREFIXO)]
-    assert len(rotas) == 20
-    assert all(r.methods == {"GET"} for r in rotas)
-    grupos = {r.path.split("/")[3] for r in rotas}
+def _operacoes_sob_o_prefixo(app: FastAPI) -> set[tuple[str, str]]:
+    """(método, caminho) de cada operação publicada, lidos do OpenAPI: é o contrato que o frontend enxerga.
+
+    Não usa `app.routes`: a partir do FastAPI 0.165 cada router incluído aparece ali como um único
+    `_IncludedRouter`, e não mais como as `APIRoute` achatadas (o teste antigo passou a contar 0).
+    """
+    return {
+        (metodo.upper(), caminho)
+        for caminho, operacoes in app.openapi()["paths"].items()
+        if caminho.startswith(PREFIXO)
+        for metodo in operacoes
+    }
+
+
+def test_inventario_21_rotas_get_sob_o_prefixo():
+    operacoes = _operacoes_sob_o_prefixo(_app_central())
+    assert len(operacoes) == 21
+    assert {metodo for metodo, _ in operacoes} == {"GET"}
+    grupos = {caminho.split("/")[3] for _, caminho in operacoes}
     assert grupos == {"health", "dim", "analises", "benchmark"}
 
 
@@ -220,7 +233,7 @@ def test_erro_de_sql_devolve_500_com_cors(client_central):
 ROTAS_COM_BANCO = [
     "/health",
     "/dim/regioes", "/dim/anos",
-    "/analises/resumo-anual", "/analises/registros?page=1&page_size=5",
+    "/analises/resumo-anual", "/analises/descritiva", "/analises/registros?page=1&page_size=5",
     "/benchmark/execucoes", "/benchmark/campanhas", "/benchmark/comparativo",
 ]
 

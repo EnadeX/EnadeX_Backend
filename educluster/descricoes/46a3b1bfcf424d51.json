@@ -1,0 +1,9 @@
+{
+  "disponivel": true,
+  "tipo": "cursos",
+  "modelo": "gemini-3.8-flash",
+  "descricao": "O gráfico reúne os cursos de graduação do país em seis grupos principais, aproximando aqueles com características semelhantes no exame. Cada ponto colorido representa um curso, comparado pelas notas dos estudantes nas provas, pelo comparecimento no dia do teste e pela opinião deles sobre professores, oportunidades e instalações.\n\nO grupo 4 se destaca pelas maiores notas nas provas, superando a média de 53 pontos na parte específica, além de avaliações muito positivas dos formandos. No outro extremo, o grupo 3 reúne as menores notas no teste e as notas mais baixas dadas pelos estudantes ao curso. Destacam-se ainda o grupo 1, no qual quase metade dos inscritos faltou à prova, e o grupo 5, campeão na aprovação dos alunos quanto à estrutura da faculdade. De modo geral, o conjunto mostra que a alta satisfação dos estudantes nem sempre aparece junto com as notas mais elevadas no exame.",
+  "chave_cache": "46a3b1bfcf424d51",
+  "origem": "geracao",
+  "gerado_em": "2026-12-08T01:33:08+00:00"
+}
