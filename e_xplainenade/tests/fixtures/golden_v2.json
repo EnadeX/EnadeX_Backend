@@ -756,7 +756,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.1735746334777997,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_HORAS_ESTUDO",
@@ -794,7 +794,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.0729649027603387,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_FAM_SUPERIOR",
@@ -813,7 +813,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.5194209652050761,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_TRABALHO",
@@ -889,7 +889,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.6030174033653805,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "TP_CATEGAD_BIN",
@@ -927,7 +927,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.6264692898980733,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_N",
@@ -946,7 +946,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.2690644279020313,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_I",
@@ -1355,7 +1355,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.1228559380876157,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_RENDA",
@@ -1393,7 +1393,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.3771574729398925,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_HORAS_ESTUDO",
@@ -1431,7 +1431,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.1511687646201492,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_FAM_SUPERIOR",
@@ -1450,7 +1450,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.2504357977815145,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_TRABALHO",
@@ -1526,7 +1526,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.053202042701956,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "TP_CATEGAD_BIN",
@@ -1564,7 +1564,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.43763105361411814,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_N",
@@ -1852,7 +1852,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.5790257637806056,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_RENDA",
@@ -2852,7 +2852,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.28413356994447236,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_RENDA",
@@ -2890,7 +2890,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.40125433328489885,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_HORAS_ESTUDO",
@@ -2928,7 +2928,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.7875534573475953,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_FAM_SUPERIOR",
@@ -2947,7 +2947,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.5943786021700294,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_TRABALHO",
@@ -2966,7 +2966,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.28673905712180825,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_ACAO_AFIRM_BIN",
@@ -3042,7 +3042,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.5181309025310132,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_N",
@@ -3061,7 +3061,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.9424582221519625,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_I",
@@ -3080,7 +3080,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.46227756502376477,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     }
    ],
    "vif_table": [
@@ -3487,7 +3487,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.8495365589248733,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_HORAS_ESTUDO",
@@ -3525,7 +3525,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.40768966384606453,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_FAM_SUPERIOR",
@@ -3544,7 +3544,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.0079769528906877,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_TRABALHO",
@@ -3639,7 +3639,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.46209220501908327,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_N",
@@ -3658,7 +3658,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.4459831192607653,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "CO_TURNO_I",
@@ -4072,7 +4072,7 @@
      "sinal_diverge": true,
      "signif_diverge": false,
      "dif_rel": 1.8529378569570163,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_RENDA",
@@ -4110,7 +4110,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.9849179929913903,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_HORAS_ESTUDO",
@@ -4167,7 +4167,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.4685258676845611,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_TRABALHO",
@@ -4186,7 +4186,7 @@
      "sinal_diverge": false,
      "signif_diverge": false,
      "dif_rel": 0.997158377176106,
-     "magnitude_diverge": true
+     "magnitude_diverge": false
     },
     {
      "variavel": "QE_ACAO_AFIRM_BIN",

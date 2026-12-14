@@ -185,5 +185,69 @@ class TestMagnitude(unittest.TestCase):
             self.assertNotIn("robustos à ponderação", j["interpretacao_sensibilidade"])
 
 
+class TestRegraMagnitudeComSignificancia(unittest.TestCase):
+    """D (2ª versão): magnitude só é sinalizada se dif_rel > 0,25 E p HC3 < 0,05 em WLS ou OLS."""
+
+    @staticmethod
+    def _variantes(coef_wls, coef_ols, p_wls_rob, p_ols_rob):
+        from types import SimpleNamespace as NS
+        idx = ["Intercept", "X"]
+
+        def res(c, p):
+            return NS(params=pd.Series([0.0, c], index=idx), bse=pd.Series([1.0, 1.0], index=idx),
+                      pvalues=pd.Series([1.0, p], index=idx))
+        # p clássico propositalmente "significativo" (0,001) para provar que não é usado
+        return {"wls": res(coef_wls, 0.001), "wls_robust": res(coef_wls, p_wls_rob),
+                "ols": res(coef_ols, 0.001), "ols_robust": res(coef_ols, p_ols_rob)}
+
+    def _linha(self, *args):
+        from modules.modeling import get_comparison_table
+        t = get_comparison_table(self._variantes(*args))
+        return t[t["variavel"] == "X"].iloc[0]
+
+    def test_perto_de_zero_e_nao_significativo_nao_sinaliza(self):
+        r = self._linha(-0.001, -0.34, 0.90, 0.40)  # dif_rel ≈ 99,7%, nenhum p HC3 < 0,05
+        self.assertGreater(r["dif_rel"], 0.99)       # a coluna continua calculada
+        self.assertFalse(r["magnitude_diverge"])
+
+    def test_significativo_com_dif_rel_acima_do_limiar_sinaliza(self):
+        r = self._linha(8.90, 5.99, 0.001, 0.001)
+        self.assertTrue(r["magnitude_diverge"])
+        # basta um dos dois ajustes ser significativo (HC3)
+        self.assertTrue(self._linha(8.90, 5.99, 0.001, 0.40)["magnitude_diverge"])
+        self.assertTrue(self._linha(8.90, 5.99, 0.40, 0.001)["magnitude_diverge"])
+
+    def test_fronteira_dif_rel_exatamente_025_nao_sinaliza(self):
+        r = self._linha(4.0, 3.0, 0.001, 0.001)
+        self.assertEqual(r["dif_rel"], 0.25)
+        self.assertFalse(r["magnitude_diverge"])
+
+    def test_fronteira_p_hc3_exatamente_005_nao_e_significativo(self):
+        self.assertFalse(self._linha(8.90, 5.99, 0.05, 0.05)["magnitude_diverge"])
+        self.assertTrue(self._linha(8.90, 5.99, 0.0499999, 0.05)["magnitude_diverge"])
+
+    def test_texto_fala_em_triagem_e_so_significativos(self):
+        from modules.interpretation import interpretar_sensibilidade
+        from modules.modeling import get_comparison_table
+        txt = interpretar_sensibilidade(get_comparison_table(self._variantes(8.90, 5.99, 0.001, 0.001)))
+        self.assertIn("regra de triagem", txt)
+        self.assertIn("significativos", txt)
+        ok = interpretar_sensibilidade(get_comparison_table(self._variantes(-0.001, -0.34, 0.9, 0.4)))
+        self.assertIn("robustos à ponderação", ok)
+
+    def test_api_expoe_o_limiar(self):
+        from test_golden import GOLDEN, _cache_offline, _cliente
+        from unittest import mock
+        with mock.patch.dict(loader._supabase_cache, _cache_offline(), clear=True):
+            j = _cliente().post("/api/e-xplainenade/hipotese", json=GOLDEN["11_completo_com_curso"]["pedido"]).json()
+        self.assertEqual(j["limiar_magnitude"], 0.25)
+        tab = pd.DataFrame(j["comparison_table"])
+        self.assertTrue(tab["dif_rel"].notna().all())
+        # nenhum termo sinalizado sem p HC3 < 0,05 em algum ajuste
+        sinal = tab[tab["magnitude_diverge"]]
+        self.assertTrue(((sinal[["p_wls_robust", "p_ols_robust"]] < 0.05).any(axis=1)).all())
+        self.assertLess(int(tab["magnitude_diverge"].sum()), int((tab["dif_rel"] > 0.25).sum()))
+
+
 if __name__ == "__main__":
     unittest.main()
