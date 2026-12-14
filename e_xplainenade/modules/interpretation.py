@@ -174,7 +174,9 @@ def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "H
     Frase-resumo da comparação WLS × OLS (clássico × robusto).
 
     "Robustos à ponderação" só aparece se não houver divergência de sinal, de
-    significância NEM de magnitude (|WLS − OLS| / maior > LIMIAR_MAGNITUDE).
+    significância NEM de magnitude. A magnitude (|WLS − OLS| / maior > LIMIAR_MAGNITUDE)
+    só é sinalizada para termos significativos (p HC3 < 0,05) em ao menos um ajuste:
+    é regra de triagem, não teste de hipótese.
     WLS e OLS não formam um intervalo de confiança: os dois ajustes são
     reportados lado a lado.
     """
@@ -191,8 +193,9 @@ def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "H
         return (
             f"Os resultados são robustos à ponderação: nenhum fator muda de sinal "
             f"entre o WLS (ponderado por QT_ALUNOS) e o OLS sem pesos, nem de "
-            f"significância a 5% com erros-padrão robustos ({cov_type}), e a magnitude dos "
-            f"coeficientes difere em no máximo {limiar} entre os dois ajustes."
+            f"significância a 5% com erros-padrão robustos ({cov_type}), e nenhum fator "
+            f"significativo em ao menos um dos ajustes tem coeficiente que difira em mais de "
+            f"{limiar} entre os dois."
         )
 
     # Inversão de sinal só pesa na conclusão se o termo for significativo em
@@ -231,7 +234,8 @@ def interpretar_sensibilidade(comparison_table: pd.DataFrame, cov_type: str = "H
         so_magnitude = sinal_relevante.empty and signif.empty
         prefixo = ("Sinal e significância se mantêm, mas a" if so_magnitude else "A")
         partes.append(
-            f"{prefixo} magnitude muda mais que o limiar de {limiar} para: " + "; ".join(itens) + "."
+            f"{prefixo} magnitude muda mais que o limiar de {limiar} (regra de triagem, aplicada só a "
+            f"fatores significativos, p {cov_type} < 0,05, em ao menos um ajuste) para: " + "; ".join(itens) + "."
         )
     partes.append(
         "Para esses fatores, o valor do coeficiente depende da ponderação. Os dois "

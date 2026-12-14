@@ -39,7 +39,7 @@ from modules.interpretation import (
     interpretar_sensibilidade, interpretar_shap, interpretar_vif, label,
 )
 from modules.modeling import (
-    COV_TYPE_ROBUSTO, fit_variants, get_coefficients_table, get_comparison_table,
+    COV_TYPE_ROBUSTO, LIMIAR_MAGNITUDE, fit_variants, get_coefficients_table, get_comparison_table,
     get_model_metrics,
 )
 from modules.multicollinearity import compute_vif
@@ -324,6 +324,7 @@ def hipotese(req: HipoteseRequest):
         "coef_table": c["coef_table"].to_dict(orient="records"),
         "comparison_table": c["comparison_table"].to_dict(orient="records"),
         "cov_type": COV_TYPE_ROBUSTO,
+        "limiar_magnitude": LIMIAR_MAGNITUDE,
         "vif_table": c["vif_table"].to_dict(orient="records"),
         "residuals_diag": c["diag"],
         "diagnostics_ols": c["diag_ols"],

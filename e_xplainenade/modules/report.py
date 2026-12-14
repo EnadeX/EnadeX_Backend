@@ -613,9 +613,11 @@ def generate_report(
             f"pesos (OLS) e com erros-padrao robustos a heterocedasticidade ({cov_type}).\n\n"
             "Linhas em amarelo: o fator muda de sinal entre WLS e OLS, muda de "
             "significancia (p < 0,05) entre as duas versoes robustas, ou tem magnitude "
-            f"diferente em mais de {LIMIAR_MAGNITUDE*100:.0f}% (Dif. rel. = |WLS - OLS| / maior dos dois "
-            "coeficientes, em modulo). WLS e OLS nao formam um intervalo de confianca: os dois "
-            "ajustes sao reportados lado a lado."
+            f"diferente em mais de {LIMIAR_MAGNITUDE*100:.0f}%. A coluna Dif. rel. (todos os termos) e "
+            "|coef WLS - coef OLS| / maior dos dois em modulo. A magnitude so e sinalizada para "
+            f"termos significativos (p {cov_type} < 0,05) em pelo menos um dos ajustes; {LIMIAR_MAGNITUDE*100:.0f}% "
+            "e regra de triagem, nao teste de hipotese. WLS e OLS nao formam um intervalo de "
+            "confianca: os dois ajustes sao reportados lado a lado."
         )
 
         def _pf(p: float) -> str:

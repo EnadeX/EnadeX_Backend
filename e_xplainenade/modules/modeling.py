@@ -113,13 +113,18 @@ def fit_ols(
 
 COV_TYPE_ROBUSTO = "HC3"  # conservador para n ≈ 700 cursos
 
-# Diferença relativa de magnitude (WLS × OLS) acima da qual o termo é sinalizado.
-# dif_rel = |coef_wls − coef_ols| / max(|coef_wls|, |coef_ols|), isto é, o quanto o menor
-# coeficiente se afasta do maior em fração do maior (0 = iguais; 1 = um é zero ou sinais opostos).
-# 0,25 = um dos ajustes estima pelo menos 33% a mais que o outro (1/(1−0,25)). Valor
-# convencional de "mudança material", não derivado de teste estatístico: o limiar é
-# uma regra de triagem e deve ser reportado junto com os dois ajustes.
+# Regra de triagem de magnitude (WLS × OLS): REGRA DE TRIAGEM, NÃO TESTE DE HIPÓTESE.
+# Um termo é sinalizado (`magnitude_diverge`) quando
+#     dif_rel > LIMIAR_MAGNITUDE   E   p_HC3 < 0,05 em pelo menos um dos dois ajustes (WLS ou OLS).
+# dif_rel = |coef_wls − coef_ols| / max(|coef_wls|, |coef_ols|): quanto o menor coeficiente se
+# afasta do maior, em fração do maior (0 = iguais; 1 = um é zero ou sinais opostos). É calculado
+# e exibido para TODOS os termos. A exigência de significância evita sinalizar coeficientes
+# perto de zero e não significativos, onde a diferença relativa é alta só por ruído
+# (ex.: −0,001 × −0,34 dá 99,7%). O p usado é sempre o robusto (HC3), nunca o clássico.
+# 0,25 equivale a um ajuste estimar ≥ 33% a mais que o outro: limiar convencional de "mudança
+# material", não derivado de teste estatístico; reporte sempre os dois ajustes lado a lado.
 LIMIAR_MAGNITUDE = 0.25
+ALFA_MAGNITUDE = 0.05
 
 
 def fit_variants(
@@ -152,7 +157,8 @@ def get_comparison_table(variants: Dict[str, RegressionResultsWrapper]) -> pd.Da
     Uma linha por termo do modelo: coef/EP/p de cada variante, mais três flags —
     `sinal_diverge` (WLS × OLS com sinais opostos), `signif_diverge` (o termo
     é significativo a 5% em um dos ajustes robustos e não no outro) e
-    `magnitude_diverge` (`dif_rel` > LIMIAR_MAGNITUDE; ver a constante).
+    `magnitude_diverge` (`dif_rel` > LIMIAR_MAGNITUDE **e** p HC3 < 0,05 no WLS ou no
+    OLS; regra de triagem, ver a constante). `dif_rel` é calculado para todos os termos.
     """
     rows = []
     for term in variants["wls"].params.index:
@@ -165,7 +171,8 @@ def get_comparison_table(variants: Dict[str, RegressionResultsWrapper]) -> pd.Da
         r["signif_diverge"] = bool((r["p_wls_robust"] < 0.05) != (r["p_ols_robust"] < 0.05))
         maior = max(abs(r["coef_wls"]), abs(r["coef_ols"]))
         r["dif_rel"] = float(abs(r["coef_wls"] - r["coef_ols"]) / maior) if maior > 0 else 0.0
-        r["magnitude_diverge"] = bool(r["dif_rel"] > LIMIAR_MAGNITUDE)
+        signif_algum = bool(min(r["p_wls_robust"], r["p_ols_robust"]) < ALFA_MAGNITUDE)
+        r["magnitude_diverge"] = bool(r["dif_rel"] > LIMIAR_MAGNITUDE and signif_algum)
         rows.append(r)
     return pd.DataFrame(rows)
 
