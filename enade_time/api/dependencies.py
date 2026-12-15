@@ -1,13 +1,15 @@
+import logging
 from dataclasses import dataclass
 from typing import Iterator
 
 import psycopg2
 from fastapi import HTTPException, Query
+from psycopg2.extensions import TRANSACTION_STATUS_UNKNOWN
 from psycopg2.extensions import cursor as PgCursor
 from psycopg2.extras import RealDictCursor
 from psycopg2.pool import PoolError
 
-from enade_time.api.database import get_pool, registrar_falha
+from enade_time.api.database import _MSG_COOLDOWN, get_pool, registrar_falha
 
 DETAIL_BANCO_INDISPONIVEL = "Banco do ENADE-Time indisponível"
 DETAIL_ERRO_BANCO = "Erro de banco no ENADE-Time"
@@ -15,54 +17,109 @@ DETAIL_ERRO_BANCO = "Erro de banco no ENADE-Time"
 # Falhas de conexão/rede: o banco está fora ou a conexão do pool morreu.
 _ERROS_DE_CONEXAO = (psycopg2.OperationalError, psycopg2.InterfaceError)
 
+# O logger do uvicorn já tem saída configurada no contêiner; sem isto a causa de uma
+# falha de banco não aparece em lugar nenhum (só o status no log de acesso).
+_log = logging.getLogger("uvicorn.error")
+
+
+def registrar_erro_banco(onde: str, exc: Exception) -> None:
+    """Escreve no log a classe, o SQLSTATE e a 1ª linha da mensagem do erro de banco.
+
+    A mensagem do psycopg2 pode trazer host e usuário do banco (nunca a senha); por
+    isso ela vai só para o log do servidor, e não para a resposta HTTP. O erro do
+    cooldown é esperado e não é registrado a cada requisição.
+    """
+    mensagem = (str(exc).strip().splitlines() or [""])[0][:300]
+    if mensagem == _MSG_COOLDOWN:
+        return
+    _log.warning("ENADE-Time: erro de banco em %s (%s, SQLSTATE=%s): %s",
+                 onde, type(exc).__name__, getattr(exc, "pgcode", None), mensagem)
+
+
+def conexao_suspeita(conn, exc: psycopg2.Error) -> bool:
+    """A conexão não pode voltar ao pool quando está fechada, quando a libpq não sabe
+    o estado dela ou quando o erro nasceu no cliente, sem SQLSTATE do servidor.
+
+    Nesses casos o psycopg2 pode não marcar a conexão como fechada, e o pool a
+    entregaria de novo a cada requisição, falhando sempre do mesmo jeito: foi o que
+    deixou a produção dias com 500 nas rotas e 503 no health, até o reinício
+    (dezembro de 2026). Erro com SQLSTATE (tabela inexistente, permissão, timeout)
+    veio do servidor; a conexão segue boa e só precisa de rollback.
+    """
+    if conn.closed:
+        return True
+    try:
+        if conn.info.transaction_status == TRANSACTION_STATUS_UNKNOWN:
+            return True
+    except Exception:  # noqa: BLE001 — sem estado legível, a conexão não é confiável
+        return True
+    return getattr(exc, "pgcode", None) is None
+
+
+def descartar_apos_erro(conn, exc: psycopg2.Error) -> bool:
+    """Depois de um erro do psycopg2: True se a conexão deve sair do pool; senão
+    faz o rollback e devolve False (descarta também se nem o rollback funcionar)."""
+    return conexao_suspeita(conn, exc) or not _desfazer(conn)
+
 
 def get_db_cursor() -> Iterator[PgCursor]:
     """Entrega um cursor do pool e traduz falhas de banco em respostas HTTP.
 
     Falha de conexão vira 503 e demais erros do psycopg2 viram 500, sempre como
     `HTTPException`: assim passam pelo CORS e o navegador enxerga o status, em
-    vez de um 500 sem cabeçalhos que parece erro de rede.
+    vez de um 500 sem cabeçalhos que parece erro de rede. Conexão suspeita depois
+    de um erro sai do pool (`conexao_suspeita`), e a causa vai para o log.
     """
     try:
         pool = get_pool()
         conn = pool.getconn()
     except _ERROS_DE_CONEXAO as exc:
+        registrar_erro_banco("conexão", exc)
         registrar_falha()
         raise HTTPException(status_code=503, detail=DETAIL_BANCO_INDISPONIVEL) from exc
     except PoolError as exc:  # pool esgotado: sobrecarga momentânea, não queda do banco
+        registrar_erro_banco("pool", exc)
         raise HTTPException(status_code=503, detail=DETAIL_BANCO_INDISPONIVEL) from exc
+    descartar = False
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             yield cur
         conn.commit()
     except _ERROS_DE_CONEXAO as exc:
+        registrar_erro_banco("consulta", exc)
         if conn.closed:
             registrar_falha()
-        else:
-            _desfazer(conn)
+        descartar = descartar_apos_erro(conn, exc)
         raise HTTPException(status_code=503, detail=DETAIL_BANCO_INDISPONIVEL) from exc
     except psycopg2.Error as exc:
-        _desfazer(conn)
+        registrar_erro_banco("consulta", exc)
+        descartar = descartar_apos_erro(conn, exc)
         raise HTTPException(status_code=500, detail=DETAIL_ERRO_BANCO) from exc
     except Exception:
-        _desfazer(conn)
+        descartar = not _desfazer(conn)
         raise
     finally:
-        devolver_conexao(pool, conn)
+        devolver_conexao(pool, conn, descartar=descartar)
 
 
-def devolver_conexao(pool, conn) -> None:
-    """Devolve a conexão ao pool; conexão morta é descartada. Se o pool já foi
-    fechado por `registrar_falha`, não há mais nada a devolver."""
+def devolver_conexao(pool, conn, descartar: bool = False) -> None:
+    """Devolve a conexão ao pool; conexão morta ou suspeita é fechada e descartada.
+    Se o pool já foi fechado por `registrar_falha`, não há mais nada a devolver."""
     try:
-        pool.putconn(conn, close=bool(conn.closed))
+        pool.putconn(conn, close=descartar or bool(conn.closed))
     except PoolError:
         pass
 
 
-def _desfazer(conn) -> None:
-    if not conn.closed:
+def _desfazer(conn) -> bool:
+    """Rollback da transação; False se a conexão está fechada ou nem o rollback funciona."""
+    if conn.closed:
+        return False
+    try:
         conn.rollback()
+    except psycopg2.Error:
+        return False
+    return True
 
 
 @dataclass
