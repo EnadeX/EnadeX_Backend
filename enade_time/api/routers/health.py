@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from psycopg2.pool import PoolError
 
 from enade_time.api.database import get_pool, registrar_falha
-from enade_time.api.dependencies import devolver_conexao
+from enade_time.api.dependencies import descartar_apos_erro, devolver_conexao, registrar_erro_banco
 from enade_time.api.settings import fonte_dos_dados, get_settings
 
 router = APIRouter(tags=["health"])
@@ -36,6 +36,7 @@ def health() -> dict:
     `versao_dataset` vêm do log de publicações (script 12)."""
     conn = None
     pool = None
+    descartar = False
     try:
         pool = get_pool()
         conn = pool.getconn()
@@ -45,15 +46,19 @@ def health() -> dict:
             publicacao = _ultima_publicacao(cur)
         conn.rollback()
     except (psycopg2.Error, PoolError) as exc:
+        registrar_erro_banco("health", exc)
         if isinstance(exc, (psycopg2.OperationalError, psycopg2.InterfaceError)):
             registrar_falha()
+        if conn is not None and isinstance(exc, psycopg2.Error):
+            # conexão suspeita não volta ao pool: senão o health falharia para sempre
+            descartar = descartar_apos_erro(conn, exc)
         raise HTTPException(
             status_code=503,
             detail={"status": "degraded", "database": "unreachable", "version": VERSAO},
         ) from exc
     finally:
         if conn is not None:
-            devolver_conexao(pool, conn)
+            devolver_conexao(pool, conn, descartar=descartar)
     return {
         "status": "ok",
         "database": "ok",
