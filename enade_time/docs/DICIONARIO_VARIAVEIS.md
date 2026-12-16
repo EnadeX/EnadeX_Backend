@@ -29,6 +29,7 @@ original por ano**, a **forma harmonizada** adotada no pipeline e as
   `CO_CURSO`): são **582 pares distintos** (216 `CO_CURSO`), e 24.385 das 24.967
   linhas são réplicas integrais. Médias calculadas diretamente sobre a base são,
   portanto, **ponderadas por matrícula**; o N para inferência é 582, não 24.967.
+  As rotas de análise da API reduzem a base a curso-ano antes de agregar (D20).
   A view `v_enade_time_curso_ano` (Supabase) materializa esse grão com os nomes
   de coluna do E-XplainENADE. (Ver `DESIGN_LOG.md`, D16.)
 

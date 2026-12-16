@@ -50,10 +50,11 @@ Documentação de apoio: [`DICIONARIO_VARIAVEIS.md`](DICIONARIO_VARIAVEIS.md),
 
 > **Unidade analítica.** As 13 colunas são função de (`NU_ANO`, `CO_CURSO`):
 > a base tem **582 cursos-ano** distintos (216 cursos); 24.385 das 24.967
-> linhas são réplicas integrais (uma por inscrição). Quem consumir a base
-> para inferência deve agregar por curso-ano — ou usar a view
-> `v_enade_time_curso_ano` (abaixo) — e tratar as réplicas como peso por
-> matrícula, não como observações independentes (DESIGN_LOG D16).
+> linhas são réplicas integrais (uma por inscrição). Quem consumir a base deve
+> reduzir a curso-ano antes de tirar médias — ou usar a view
+> `v_enade_time_curso_ano` (abaixo): média direta sobre as linhas pesa cada
+> curso pelo número de inscritos (DESIGN_LOG D16). As rotas de análise da API já
+> fazem essa redução (D20).
 
 ---
 
@@ -79,9 +80,9 @@ Endpoints úteis para outros projetos (caminhos relativos à base):
 |---|---|
 | `GET /health` | Verificar disponibilidade (503 quando o banco está fora) |
 | `GET /dim/*` | Dimensões (regiões, UFs, anos, grupos, categorias…) |
-| `GET /analises/resumo-anual` | Série por ano (média FG/GER/CE + n), aceita filtros |
+| `GET /analises/resumo-anual` | Série por ano (média FG/GER/CE, **simples entre os cursos-ano**, e `cursos_ano_com_nota`, o n dela), aceita filtros |
 | `GET /analises/descritiva` | Estatística descritiva por edição, **unidade curso-ano**: n, média, DP, variância, CV, mín, Q1, mediana, Q3, máx de NT GER, NT FG e NT CE |
-| `GET /analises/resumo-regiao` / `resumo-uf` / `resumo-ies` | Agregações |
+| `GET /analises/resumo-regiao` / `resumo-uf` / `resumo-ies` | Agregações na mesma unidade, o curso-ano (D20); só `total_registros` conta inscrições |
 | `GET /analises/registros` | Registros paginados (3 notas) |
 
 Filtros combináveis (AND): `nu_ano, co_regiao, co_uf, co_ies, co_grupo,

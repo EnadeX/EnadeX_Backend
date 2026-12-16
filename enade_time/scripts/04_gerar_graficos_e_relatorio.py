@@ -1,7 +1,7 @@
 """
 Gera gráficos e relatório final do projeto ENADE-Time — v2.
 
-Recorte: Ciência da Computação (CO_GRUPO 40 em 2005/2008, 4004 em 2011-2021),
+Recorte: Computação (CO_GRUPO 40, toda a área, em 2005/2008; 4004, só o bacharelado, em 2011-2021),
 regiões Norte/Nordeste.
 
 Entradas (não modificadas): dados_processados/analises/*.csv
@@ -78,7 +78,7 @@ def grafico_por_ano(df: pd.DataFrame, out: Path) -> None:
                     (r["NU_ANO"], r["media_nt_fg"]),
                     textcoords="offset points", xytext=(0, 10),
                     ha="center", fontsize=9, color="#333333")
-    ax.set_title("Média da Nota de Formação Geral — Ciência da Computação — "
+    ax.set_title("Média da Nota de Formação Geral — Computação — "
                  "Norte/Nordeste",
                  fontsize=12, fontweight="bold", pad=12)
     ax.set_xlabel("Ano da edição (NU_ANO)")
@@ -106,7 +106,7 @@ def grafico_por_regiao(df: pd.DataFrame, out: Path) -> None:
                         textcoords="offset points", xytext=(0, 8),
                         ha="center", fontsize=8, color=cores[reg])
     ax.set_title("Média da NT_FG por Região (Norte vs Nordeste) — "
-                 "Ciência da Computação",
+                 "Computação",
                  fontsize=12, fontweight="bold", pad=12)
     ax.set_xlabel("Ano da edição (NU_ANO)")
     ax.set_ylabel("Média da NT_FG (escala 0–100)")
@@ -138,7 +138,7 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
     linhas = []
     a = linhas.append
 
-    a("# Análise da Média de NT_FG — Ciência da Computação no Norte e Nordeste — ENADE")
+    a("# Análise da Média de NT_FG — Computação no Norte e Nordeste — ENADE")
     a("")
     a(f"_Relatório gerado automaticamente em {date.today().isoformat()}._")
     a("")
@@ -146,7 +146,7 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
     a("## 1. Objetivo da análise")
     a("")
     a("Descrever a evolução temporal da **média da Nota de Formação Geral (NT_FG)** "
-      "nos cursos de **Ciência da Computação** ofertados nas regiões **Norte** e "
+      "nos cursos de **Computação** ofertados nas regiões **Norte** e "
       "**Nordeste** do Brasil, usando os microdados públicos do ENADE entre 2005 e 2021.")
     a("")
 
@@ -164,18 +164,18 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
 
     a("## 3. Critérios de filtragem")
     a("")
-    a("- `CO_GRUPO` ∈ {**40** (Ciência da Computação até 2008), "
-      "**4004** (Ciência da Computação a partir de 2011)}.")
+    a("- `CO_GRUPO` ∈ {**40** (toda a área de Computação, em 2005 e 2008), "
+      "**4004** (só o bacharelado em Computação, de 2011 em diante)}.")
     a("- `CO_REGIAO_CURSO` ∈ {**1** (Norte), **2** (Nordeste)}.")
-    a("- **Sistemas de Informação (CO_GRUPO=4006) foi excluído** deste recorte.")
-    a("- Outros cursos relacionados a Computação (Engenharia de Computação, "
-      "Licenciatura em Computação, ADS, Redes, Gestão de TI) também não estão incluídos.")
+    a("- De 2011 em diante, **Sistemas de Informação (CO_GRUPO=4006)**, Engenharia de "
+      "Computação, Licenciatura em Computação, ADS, Redes e Gestão de TI têm grupos próprios "
+      "e ficam fora deste recorte.")
     a("")
-    a("> **Nota sobre a recodificação 40 → 4004:** o INEP alterou o código identificador "
-      "de Ciência da Computação entre as edições antigas (até 2008) e as recentes "
-      "(a partir de 2011). No CSV consolidado, o `CO_GRUPO` é mantido com o **valor "
-      "original de cada edição** — fidelidade ao dado bruto. Para análises temporais, "
-      "ambos representam o mesmo curso.")
+    a("> **Os códigos 40 e 4004 não são equivalentes** (`docs/DESIGN_LOG.md`, D19): o 40 "
+      "reúne toda a área, inclusive Sistemas de Informação e Engenharia da Computação, e o "
+      "4004, só o bacharelado. No CSV consolidado, o `CO_GRUPO` é mantido com o **valor "
+      "original de cada edição**. Por isso, médias e contagens de 2005 e 2008 não são "
+      "comparáveis com as de 2011 em diante.")
     a("")
 
     a("## 4. Tratamento metodológico")
@@ -221,9 +221,9 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
     a("## 6. Interpretação dos resultados")
     a("")
     a("A série temporal tem **seis pontos** — 2005, 2008, 2011, 2014, 2017 e 2021 — "
-      "correspondentes às edições em que Ciência da Computação foi avaliada dentro do "
+      "correspondentes às edições em que a Computação foi avaliada dentro do "
       "ciclo trienal do ENADE. Outros anos do calendário (2010, 2012, 2013, etc.) "
-      "**não** trazem dados desse curso e por isso ficam fora do escopo.")
+      "**não** trazem dados desses cursos e por isso ficam fora do escopo.")
     a("")
     for _, r in tab.iterrows():
         a(f"- **{int(r['NU_ANO'])}:** média aproximada de **{r['media_nt_fg']:.2f}** "
@@ -262,14 +262,13 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
     a("")
     a("- A série temporal é **descontínua** (apenas 6 pontos em 17 anos cobertos), o que "
       "limita análises de tendência refinadas.")
-    a("- O recorte foi mantido **estrito** a Ciência da Computação (códigos 40/4004) — "
-      "eventuais cursos sob outros `CO_GRUPO` (Engenharia de Computação, Licenciatura, "
-      "ADS, Sistemas de Informação etc.) **não estão** nesta base.")
+    a("- De 2011 em diante, o recorte é **estrito** ao bacharelado em Computação (4004); em "
+      "2005 e 2008, o código 40 inclui também Sistemas de Informação e Engenharia da Computação.")
     a("- A média de cada curso é a média simples dos `NT_FG` dos alunos, sem ponderação "
       "por número de respondentes nem ajuste pela presença/ausência.")
     a("- `CO_MODALIDADE` não está disponível em 2005/2008 — análises por modalidade só "
       "podem ser feitas a partir de 2011.")
-    a("- 2020 não tem edição (cancelada pela pandemia); 2021 funciona como reposição.")
+    a("- A aplicação prevista para 2020 foi adiada para 2021.")
     a("")
 
     a("## 9. Arquivos gerados")
@@ -288,18 +287,19 @@ def gerar_relatorio_md(tab: pd.DataFrame, res_regiao: pd.DataFrame,
 
 def gerar_readme(out: Path) -> None:
     md = [
-        "# Resultados — Projeto ENADE-Time (Ciência da Computação, Norte/Nordeste)",
+        "# Resultados — Projeto ENADE-Time (Computação, Norte/Nordeste)",
         "",
         f"_Gerado em {date.today().isoformat()}._",
         "",
         "## Recorte v2",
         "",
-        "- **Curso:** Ciência da Computação (CO_GRUPO **40** em 2005/2008 e **4004** "
-        "em 2011–2021).",
+        "- **Cursos:** Computação: CO_GRUPO **40** em 2005/2008 (toda a área) e **4004** "
+        "em 2011–2021 (só o bacharelado).",
         "- **Regiões:** Norte (1) e Nordeste (2).",
         "- **Anos:** 2005, 2008, 2011, 2014, 2017, 2021 — edições do ciclo trienal "
         "em que Computação foi avaliada.",
-        "- **Sistemas de Informação (4006) e demais cursos de TI foram excluídos.**",
+        "- **De 2011 em diante, Sistemas de Informação (4006) e os demais cursos de TI têm grupos "
+        "próprios e ficam fora.**",
         "",
         "## Estrutura desta pasta (`dados_processados/resultados/`)",
         "",

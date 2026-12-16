@@ -12,24 +12,54 @@ NOTAS_CURSO_ANO = (
 _MEDIDAS = ("n", "media", "desvio_padrao", "variancia", "coef_variacao", "minimo", "q1", "mediana", "q3", "maximo")
 
 
-def _cte_curso_ano(where: str) -> str:
+def _cte_curso_ano(where: str, grupo: tuple[str, ...] = (), atributos: tuple[str, ...] = ()) -> str:
     """Reduz a fato (uma linha por inscrição) a uma linha por curso-ano.
 
     Cada linha da fato repete a média do curso (iguais em todo o par `nu_ano, co_curso`),
     então `MAX` apenas recupera esse valor único. Nota nula fica nula (o `MAX` ignora nulos).
     O cast para `float` é necessário porque `PERCENTILE_CONT` não aceita `numeric`.
+    `inscricoes` guarda quantas linhas da fato cada curso-ano tinha.
+
+    `grupo` são colunas da fato que também separam as linhas (região, UF, IES) e `atributos`
+    são levadas por `MIN`. Nomes fixos do código, nunca da requisição. Na base, todas são
+    constantes dentro do curso-ano, então nenhuma das duas divide um par.
     """
-    colunas = ", ".join(f"MAX(f.{coluna})::float AS {chave}" for chave, coluna in NOTAS_CURSO_ANO)
+    chaves = ", ".join(f"f.{c}" for c in ("nu_ano", "co_curso", *grupo))
+    colunas = ", ".join(
+        [f"MIN(f.{c}) AS {c}" for c in atributos]
+        + [f"MAX(f.{coluna})::float AS {chave}" for chave, coluna in NOTAS_CURSO_ANO]
+    )
     return f"""
         WITH curso_ano AS (
             SELECT
-                f.nu_ano,
-                f.co_curso,
+                {chaves},
+                COUNT(*) AS inscricoes,
                 {colunas}
             FROM tbl_enade_time_fato f
             WHERE 1=1 {where}
-            GROUP BY f.nu_ano, f.co_curso
+            GROUP BY {chaves}
         )"""
+
+
+# Contagens e médias dos resumos, sobre a CTE `curso_ano` (D20). Só `total_registros` conta
+# inscrições; as médias são simples entre os cursos-ano, como na `descritiva` e no artigo.
+_CONTAGENS_RESUMO = """
+            SUM(c.inscricoes)::int AS total_registros,
+            COUNT(DISTINCT c.co_curso)::int AS total_cursos,
+            COUNT(c.nt_ger)::int AS cursos_ano_com_nota"""
+_MEDIAS_RESUMO = """
+            AVG(c.nt_fg)::float AS media_geral,
+            AVG(c.nt_ger)::float AS media_geral_ger,
+            AVG(c.nt_ce)::float AS media_geral_ce"""
+_DISPERSAO_RESUMO = """
+            MIN(c.nt_fg)::float AS media_min,
+            MAX(c.nt_fg)::float AS media_max,
+            STDDEV_SAMP(c.nt_fg)::float AS desvio_padrao"""
+_DP_CURSO_ANO = ",".join(
+    f"""
+            STDDEV_SAMP(c.{chave})::float AS desvio_padrao_{chave.removeprefix('nt_')}_curso_ano"""
+    for chave, _ in NOTAS_CURSO_ANO
+)
 
 
 def _agregados_nota(chave: str) -> str:
@@ -79,87 +109,32 @@ def _aninhar_descritiva(linha: dict) -> dict:
     return item
 
 
-
 def resumo_anual(cursor: PgCursor, filtros: FiltrosAnalise) -> list[dict]:
-    where, params = filtros.to_where()
+    """Resumo por edição. As médias são simples entre os cursos-ano (D20)."""
+    where, params = filtros.to_where(alias="f")
     cursor.execute(
-        f"""
+        f"""{_cte_curso_ano(where)}
         SELECT
-            nu_ano,
-            COUNT(*)::int AS total_registros,
-            COUNT(DISTINCT co_curso)::int AS total_cursos,
-            AVG(media_nt_fg)::float AS media_geral,
-            MIN(media_nt_fg)::float AS media_min,
-            MAX(media_nt_fg)::float AS media_max,
-            STDDEV(media_nt_fg)::float AS desvio_padrao,
-            AVG(media_nt_ger)::float AS media_geral_ger,
-            AVG(media_nt_ce)::float  AS media_geral_ce
-        FROM tbl_enade_time_fato
-        WHERE 1=1 {where}
-        GROUP BY nu_ano
-        ORDER BY nu_ano
+            c.nu_ano,{_CONTAGENS_RESUMO},{_MEDIAS_RESUMO},{_DISPERSAO_RESUMO}
+        FROM curso_ano c
+        GROUP BY c.nu_ano
+        ORDER BY c.nu_ano
         """,
         params,
     )
     return list(cursor.fetchall())
 
 
-def _dp_curso_ano_por_grupo(where: str, colunas_grupo: tuple[str, ...]) -> str:
-    """CTEs `curso_ano` e `dp_curso_ano`: desvio-padrão amostral das médias de curso por grupo.
-
-    A unidade é o curso-ano: a fato é reduzida a uma linha por (`nu_ano`, `co_curso`) dentro
-    do grupo antes de calcular o desvio-padrão (`STDDEV_SAMP`, n-1). `colunas_grupo` são as
-    colunas da fato que definem o grupo (nomes fixos do código, nunca da requisição).
-    """
-    grupo = ", ".join(f"f.{c}" for c in colunas_grupo)
-    medias = ", ".join(f"MAX(f.{coluna})::float AS {chave}" for chave, coluna in NOTAS_CURSO_ANO)
-    desvios = ", ".join(
-        f"STDDEV_SAMP({chave})::float AS desvio_padrao_{chave.removeprefix('nt_')}_curso_ano"
-        for chave, _ in NOTAS_CURSO_ANO
-    )
-    chaves = ", ".join(colunas_grupo)
-    return f"""
-        WITH curso_ano AS (
-            SELECT f.nu_ano, f.co_curso, {grupo}, {medias}
-            FROM tbl_enade_time_fato f
-            WHERE 1=1 {where}
-            GROUP BY f.nu_ano, f.co_curso, {grupo}
-        ),
-        dp_curso_ano AS (
-            SELECT {chaves}, {desvios}
-            FROM curso_ano
-            GROUP BY {chaves}
-        )"""
-
-
-_DP_SELECT = ", ".join(
-    f"MAX(d.desvio_padrao_{chave.removeprefix('nt_')}_curso_ano) "
-    f"AS desvio_padrao_{chave.removeprefix('nt_')}_curso_ano"
-    for chave, _ in NOTAS_CURSO_ANO
-)
-
-
 def resumo_regiao(cursor: PgCursor, filtros: FiltrosAnalise) -> list[dict]:
-    """Resumo por região. Os campos `desvio_padrao_*_curso_ano` têm o curso-ano como unidade."""
+    """Resumo por região, com médias e desvios-padrão entre os cursos-ano (D20)."""
     where, params = filtros.to_where(alias="f")
     cursor.execute(
-        f"""{_dp_curso_ano_por_grupo(where, ("co_regiao_curso",))}
+        f"""{_cte_curso_ano(where, grupo=("co_regiao_curso",))}
         SELECT
             r.co_regiao,
-            r.nome,
-            COUNT(*)::int AS total_registros,
-            COUNT(DISTINCT f.co_curso)::int AS total_cursos,
-            AVG(f.media_nt_fg)::float AS media_geral,
-            MIN(f.media_nt_fg)::float AS media_min,
-            MAX(f.media_nt_fg)::float AS media_max,
-            STDDEV(f.media_nt_fg)::float AS desvio_padrao,
-            AVG(f.media_nt_ger)::float AS media_geral_ger,
-            AVG(f.media_nt_ce)::float  AS media_geral_ce,
-            {_DP_SELECT}
-        FROM tbl_enade_time_fato f
-        JOIN tbl_enade_time_dim_regiao r ON f.co_regiao_curso = r.co_regiao
-        LEFT JOIN dp_curso_ano d ON d.co_regiao_curso = f.co_regiao_curso
-        WHERE 1=1 {where}
+            r.nome,{_CONTAGENS_RESUMO},{_MEDIAS_RESUMO},{_DISPERSAO_RESUMO},{_DP_CURSO_ANO}
+        FROM curso_ano c
+        JOIN tbl_enade_time_dim_regiao r ON r.co_regiao = c.co_regiao_curso
         GROUP BY r.co_regiao, r.nome
         ORDER BY r.co_regiao
         """,
@@ -169,28 +144,17 @@ def resumo_regiao(cursor: PgCursor, filtros: FiltrosAnalise) -> list[dict]:
 
 
 def resumo_uf(cursor: PgCursor, filtros: FiltrosAnalise) -> list[dict]:
-    """Resumo por UF. Os campos `desvio_padrao_*_curso_ano` têm o curso-ano como unidade."""
+    """Resumo por UF, com médias e desvios-padrão entre os cursos-ano (D20)."""
     where, params = filtros.to_where(alias="f")
     cursor.execute(
-        f"""{_dp_curso_ano_por_grupo(where, ("co_uf_curso",))}
+        f"""{_cte_curso_ano(where, grupo=("co_uf_curso",))}
         SELECT
             u.co_uf,
             u.sigla,
             u.nome,
-            u.co_regiao,
-            COUNT(*)::int AS total_registros,
-            COUNT(DISTINCT f.co_curso)::int AS total_cursos,
-            AVG(f.media_nt_fg)::float AS media_geral,
-            MIN(f.media_nt_fg)::float AS media_min,
-            MAX(f.media_nt_fg)::float AS media_max,
-            STDDEV(f.media_nt_fg)::float AS desvio_padrao,
-            AVG(f.media_nt_ger)::float AS media_geral_ger,
-            AVG(f.media_nt_ce)::float  AS media_geral_ce,
-            {_DP_SELECT}
-        FROM tbl_enade_time_fato f
-        JOIN tbl_enade_time_dim_uf u ON f.co_uf_curso = u.co_uf
-        LEFT JOIN dp_curso_ano d ON d.co_uf_curso = f.co_uf_curso
-        WHERE 1=1 {where}
+            u.co_regiao,{_CONTAGENS_RESUMO},{_MEDIAS_RESUMO},{_DISPERSAO_RESUMO},{_DP_CURSO_ANO}
+        FROM curso_ano c
+        JOIN tbl_enade_time_dim_uf u ON u.co_uf = c.co_uf_curso
         GROUP BY u.co_uf, u.sigla, u.nome, u.co_regiao
         ORDER BY u.co_regiao, u.sigla
         """,
@@ -205,25 +169,23 @@ def resumo_ies(
     limit: int = 20,
     min_cursos: int = 1,
 ) -> list[dict]:
-    where, params = filtros.to_where()
+    """Ranking de IES pela NT_GER média entre os cursos-ano da instituição (D20).
+
+    Empates na média saem por inscrições e, por fim, por `co_ies`, para a ordem ser sempre a mesma.
+    """
+    where, params = filtros.to_where(alias="f")
     params = {**params, "min_cursos": min_cursos, "limit": limit}
     cursor.execute(
-        f"""
+        f"""{_cte_curso_ano(where, grupo=("co_ies",), atributos=("co_categad", "co_orgacad", "co_uf_curso"))}
         SELECT
-            co_ies,
-            MIN(co_categad)::int AS co_categad,
-            MIN(co_orgacad)::int AS co_orgacad,
-            MIN(co_uf_curso)::int AS co_uf_curso,
-            COUNT(*)::int AS total_registros,
-            COUNT(DISTINCT co_curso)::int AS total_cursos,
-            AVG(media_nt_fg)::float AS media_geral,
-            AVG(media_nt_ger)::float AS media_geral_ger,
-            AVG(media_nt_ce)::float  AS media_geral_ce
-        FROM tbl_enade_time_fato
-        WHERE 1=1 {where}
-        GROUP BY co_ies
-        HAVING COUNT(DISTINCT co_curso) >= %(min_cursos)s
-        ORDER BY media_geral_ger DESC NULLS LAST, total_registros DESC
+            c.co_ies,
+            MIN(c.co_categad)::int AS co_categad,
+            MIN(c.co_orgacad)::int AS co_orgacad,
+            MIN(c.co_uf_curso)::int AS co_uf_curso,{_CONTAGENS_RESUMO},{_MEDIAS_RESUMO}
+        FROM curso_ano c
+        GROUP BY c.co_ies
+        HAVING COUNT(DISTINCT c.co_curso) >= %(min_cursos)s
+        ORDER BY media_geral_ger DESC NULLS LAST, total_registros DESC, c.co_ies
         LIMIT %(limit)s
         """,
         params,

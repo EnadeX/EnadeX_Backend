@@ -1,10 +1,10 @@
-# Análise da Média de NT_FG — Ciência da Computação no Norte e Nordeste — ENADE
+# Análise da Média de NT_FG — Computação no Norte e Nordeste — ENADE
 
-_Relatório gerado automaticamente em 2026-05-22._
+_Relatório gerado automaticamente em 2026-12-15._
 
 ## 1. Objetivo da análise
 
-Descrever a evolução temporal da **média da Nota de Formação Geral (NT_FG)** nos cursos de **Ciência da Computação** ofertados nas regiões **Norte** e **Nordeste** do Brasil, usando os microdados públicos do ENADE entre 2005 e 2021.
+Descrever a evolução temporal da **média da Nota de Formação Geral (NT_FG)** nos cursos de **Computação** ofertados nas regiões **Norte** e **Nordeste** do Brasil, usando os microdados públicos do ENADE entre 2005 e 2021.
 
 ## 2. Base utilizada
 
@@ -14,12 +14,11 @@ Descrever a evolução temporal da **média da Nota de Formação Geral (NT_FG)*
 
 ## 3. Critérios de filtragem
 
-- `CO_GRUPO` ∈ {**40** (Ciência da Computação até 2008), **4004** (Ciência da Computação a partir de 2011)}.
+- `CO_GRUPO` ∈ {**40** (toda a área de Computação, em 2005 e 2008), **4004** (só o bacharelado em Computação, de 2011 em diante)}.
 - `CO_REGIAO_CURSO` ∈ {**1** (Norte), **2** (Nordeste)}.
-- **Sistemas de Informação (CO_GRUPO=4006) foi excluído** deste recorte.
-- Outros cursos relacionados a Computação (Engenharia de Computação, Licenciatura em Computação, ADS, Redes, Gestão de TI) também não estão incluídos.
+- De 2011 em diante, **Sistemas de Informação (CO_GRUPO=4006)**, Engenharia de Computação, Licenciatura em Computação, ADS, Redes e Gestão de TI têm grupos próprios e ficam fora deste recorte.
 
-> **Nota sobre a recodificação 40 → 4004:** o INEP alterou o código identificador de Ciência da Computação entre as edições antigas (até 2008) e as recentes (a partir de 2011). No CSV consolidado, o `CO_GRUPO` é mantido com o **valor original de cada edição** — fidelidade ao dado bruto. Para análises temporais, ambos representam o mesmo curso.
+> **Os códigos 40 e 4004 não são equivalentes** (`docs/DESIGN_LOG.md`, D19): o 40 reúne toda a área, inclusive Sistemas de Informação e Engenharia da Computação, e o 4004, só o bacharelado. No CSV consolidado, o `CO_GRUPO` é mantido com o **valor original de cada edição**. Por isso, médias e contagens de 2005 e 2008 não são comparáveis com as de 2011 em diante.
 
 ## 4. Tratamento metodológico
 
@@ -60,7 +59,7 @@ Descrever a evolução temporal da **média da Nota de Formação Geral (NT_FG)*
 
 ## 6. Interpretação dos resultados
 
-A série temporal tem **seis pontos** — 2005, 2008, 2011, 2014, 2017 e 2021 — correspondentes às edições em que Ciência da Computação foi avaliada dentro do ciclo trienal do ENADE. Outros anos do calendário (2010, 2012, 2013, etc.) **não** trazem dados desse curso e por isso ficam fora do escopo.
+A série temporal tem **seis pontos** — 2005, 2008, 2011, 2014, 2017 e 2021 — correspondentes às edições em que a Computação foi avaliada dentro do ciclo trienal do ENADE. Outros anos do calendário (2010, 2012, 2013, etc.) **não** trazem dados desses cursos e por isso ficam fora do escopo.
 
 - **2005:** média aproximada de **54.85** sobre 110 cursos avaliados.
 - **2008:** média aproximada de **47.53** sobre 165 cursos avaliados.
@@ -90,10 +89,10 @@ A série temporal tem **seis pontos** — 2005, 2008, 2011, 2014, 2017 e 2021 �
 ## 8. Limitações da análise
 
 - A série temporal é **descontínua** (apenas 6 pontos em 17 anos cobertos), o que limita análises de tendência refinadas.
-- O recorte foi mantido **estrito** a Ciência da Computação (códigos 40/4004) — eventuais cursos sob outros `CO_GRUPO` (Engenharia de Computação, Licenciatura, ADS, Sistemas de Informação etc.) **não estão** nesta base.
+- De 2011 em diante, o recorte é **estrito** ao bacharelado em Computação (4004); em 2005 e 2008, o código 40 inclui também Sistemas de Informação e Engenharia da Computação.
 - A média de cada curso é a média simples dos `NT_FG` dos alunos, sem ponderação por número de respondentes nem ajuste pela presença/ausência.
 - `CO_MODALIDADE` não está disponível em 2005/2008 — análises por modalidade só podem ser feitas a partir de 2011.
-- 2020 não tem edição (cancelada pela pandemia); 2021 funciona como reposição.
+- A aplicação prevista para 2020 foi adiada para 2021.
 
 ## 9. Arquivos gerados
 

@@ -5,6 +5,8 @@ um caso por filtro. Pulados sem Postgres.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from enade_time.api.dependencies import FiltrosAnalise
@@ -22,6 +24,15 @@ def test_dimensoes_contagens(cur):
     assert len(dimensoes_repo.listar_anos(cur)) == 6
     assert {g["co_grupo"] for g in dimensoes_repo.listar_grupos(cur)} == {40, 4004}
     assert len(dimensoes_repo.listar_modalidades(cur)) == 2
+
+
+def test_nome_dos_grupos_nao_trata_os_dois_codigos_como_o_mesmo_curso(cur):
+    # D19: o 40 é a área inteira e o 4004, só o bacharelado. Vale para a API e para o banco recriado do zero.
+    nomes = {g["co_grupo"]: g["nome"] for g in dimensoes_repo.listar_grupos(cur)}
+    assert nomes == {40: "Computação, área inteira (2005 e 2008)", 4004: "Computação, bacharelado (2011 em diante)"}
+    schema = (Path(__file__).parents[1] / "scripts" / "05_criar_schema_postgres.py").read_text(encoding="utf-8")
+    for nome in nomes.values():
+        assert f"'{nome}'" in schema
 
 
 def test_resumo_anual_total_e_por_ano(cur):

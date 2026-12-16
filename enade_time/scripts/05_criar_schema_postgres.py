@@ -218,13 +218,13 @@ INSERT INTO tbl_enade_time_dim_uf (co_uf, sigla, nome, co_regiao) VALUES
     (28, 'SE', 'Sergipe',             2),
     (29, 'BA', 'Bahia',               2);
 
--- Computação mudou de código entre ciclos do ENADE: 40 nas edições de
--- 2005/2008 e 4004 de 2011 em diante. É o MESMO curso — os dois códigos
--- nunca coexistem no mesmo ano. Os rótulos trazem o intervalo para o
--- filtro do dashboard não exibir duas opções indistinguíveis.
+-- Os dois códigos não são equivalentes (DESIGN_LOG D19): o 40, de 2005 e
+-- 2008, reúne a área inteira, inclusive Sistemas de Informação e Engenharia
+-- da Computação; o 4004, de 2011 em diante, é só o bacharelado em Computação.
+-- Os mesmos nomes estão em api/repositories/dimensoes_repo.py (NOME_GRUPO).
 INSERT INTO tbl_enade_time_dim_grupo (co_grupo, nome) VALUES
-    (40,   'Ciência da Computação (código 2005–2008)'),
-    (4004, 'Ciência da Computação (código 2011+)');
+    (40,   'Computação, área inteira (2005 e 2008)'),
+    (4004, 'Computação, bacharelado (2011 em diante)');
 
 INSERT INTO tbl_enade_time_dim_categoria_adm (co_categad, nome) VALUES
     (1, 'Pública Federal'),

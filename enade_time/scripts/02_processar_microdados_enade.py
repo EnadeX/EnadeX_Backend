@@ -2,9 +2,9 @@
 Pipeline de processamento dos microdados do ENADE — recorte v2.
 
 Anos processados: 2005, 2008, 2011, 2014, 2017, 2021.
-Filtro de curso: APENAS Ciência da Computação.
-  - 2005, 2008: CO_GRUPO = 40
-  - 2011, 2014, 2017, 2021: CO_GRUPO = 4004
+Filtro de grupo (os dois códigos não são equivalentes, DESIGN_LOG D19):
+  - 2005, 2008: CO_GRUPO = 40, toda a área de Computação
+  - 2011, 2014, 2017, 2021: CO_GRUPO = 4004, só o bacharelado em Computação
 Filtro de região: Norte (1) e Nordeste (2).
 
 Lógica por ano:

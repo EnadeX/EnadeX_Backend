@@ -325,6 +325,41 @@ Computação fica para uma v1.2, junto com a separação de concluintes e ingres
 **Consequência:** médias e contagens de 2005 e 2008 não são comparáveis com as de 2011 em
 diante sem essa correção; o experimento de desempenho não é afetado, porque mede o tempo de
 processar os arquivos.
+**Complemento (15/12/2026):** a dimensão de grupos ainda chamava os dois códigos de "Ciência da
+Computação", e o filtro do painel repetia esse nome. A API passa a devolver "Computação, área
+inteira (2005 e 2008)" e "Computação, bacharelado (2011 em diante)" (`NOME_GRUPO`, em
+`dimensoes_repo.py`), o script do schema grava os mesmos nomes, e os textos do projeto que
+tratavam os códigos como o mesmo curso foram corrigidos. As tabelas já carregadas não mudaram: a
+próxima publicação da base leva o nome novo.
+
+## D20 — Resumos da API e do painel na unidade curso-ano (15/12/2026)
+**Problema:** a D18 criou a rota `descritiva` por curso-ano, mas as médias de `resumo-anual`,
+`resumo-regiao`, `resumo-uf` e `resumo-ies` continuaram sobre as linhas de inscrição. Como cada
+linha repete a média do curso, cursos grandes pesavam mais, e o painel mostrava duas médias
+diferentes para o mesmo recorte: no Nordeste, em 2011, 34,71 na página Comparar e 33,21 na
+Tabela 3 do artigo. O trabalho fixa o curso-ano como unidade (D16): a ponderação por inscrição era
+herança da primeira versão da API, e não uma escolha de análise.
+**Decisão:** os quatro resumos reduzem a fato a curso-ano antes de agregar, com a mesma CTE da
+`descritiva`. As médias passam a ser simples entre os cursos-ano, e `desvio_padrao` (NT_FG) passa a
+ser o desvio-padrão amostral entre eles. Os nomes dos campos não mudam. Entra um campo,
+`cursos_ano_com_nota`, o n da média: em 2021, o Norte tem 19 cursos, e 14 têm nota. No `resumo-ies`,
+a ordem do ranking segue a nova média, e empates saem por inscrições e por `co_ies`.
+**O que não muda:** `total_registros` continua contando inscrições e `total_cursos`, cursos
+distintos (a soma por edição segue 582); `media_min` e `media_max` são os mesmos, porque o mínimo e
+o máximo não dependem do peso.
+**Efeito nos valores (NT_GER, sem filtro):** 2005, 33,86 → 33,11; 2008, 31,95 → 31,48; 2011,
+33,51 → 32,48; 2014, 44,19 → 43,59; 2017, 42,31 → 40,97; 2021, 37,03 → 36,19. São as médias da
+Tabela 2 do artigo. O Nordeste segue acima do Norte em todas as edições, agora com as médias da
+Tabela 3.
+**Verificação:** `tests/test_resumos_curso_ano.py` fixa os valores da Tabela 3, compara o
+`resumo-anual` com a `descritiva` sob sete recortes, recalcula UF e IES em Python a partir da base
+publicada e das linhas da fato, e testa o peso das inscrições com dados sintéticos. Contra o cálculo
+anterior, 29 dos 34 testes reprovam. O `diff_golden` aceita a troca de valor só nos quatro campos
+da decisão e reprova qualquer outra diferença; das 30 rotas, nenhuma regrediu.
+**Desempenho:** `resumo-regiao` e `resumo-uf` liam a fato duas vezes e passam a ler uma. No banco
+local, com cache quente, a mediana de 30 execuções caiu de 35,0 e 33,1 ms para 10,8 ms nas duas.
+**Consequência:** capturas do painel anteriores a 15/12/2026, como a Figura 4(b) do artigo (26/11),
+mostram a média ponderada.
 
 ## Convenções de ambiente
 - Diretório oficial: `C:\Projetos\ENADE` (rodar **fora** do OneDrive).
