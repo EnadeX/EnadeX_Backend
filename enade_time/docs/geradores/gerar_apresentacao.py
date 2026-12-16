@@ -414,10 +414,10 @@ notes(s, "Além de Amdahl, dois conceitos que o experimento usa de verdade: o "
 s = content_slide("Metodologia — recorte do estudo")
 bullets(s, [
     "Fonte:: microdados oficiais INEP/ENADE (arquivos TXT, anonimizados — LGPD).",
-    "Cursos:: Computação (CO_GRUPO 40 até 2008 e 4004 a partir de 2011 — o mesmo curso, código migrado).",
+    "Cursos:: Computação (CO_GRUPO 40, toda a área, até 2008; 4004, só o bacharelado, a partir de 2011).",
     "Regiões:: Norte e Nordeste (CO_REGIAO_CURSO 1 e 2).",
     "Edições:: 2005, 2008, 2011, 2014, 2017 e 2021 (ciclos trienais da área).",
-    "Base consolidada:: 24.967 inscrições = 582 cursos-ano (a unidade analítica é curso-ano; as linhas replicadas funcionam como peso por matrícula).",
+    "Base consolidada:: 24.967 inscrições = 582 cursos-ano (a unidade analítica é curso-ano: cada curso conta uma vez por edição).",
     "Granularidade do paralelismo:: por ano — 6 unidades de trabalho independentes e de tamanhos diferentes.",
 ], 0.85, 1.7, 11.6, 4.7, size=17, gap=12)
 notes(s, "O recorte torna o experimento tratável sem perder representatividade. Dois "

@@ -1,13 +1,13 @@
-# Resultados — Projeto ENADE-Time (Ciência da Computação, Norte/Nordeste)
+# Resultados — Projeto ENADE-Time (Computação, Norte/Nordeste)
 
-_Gerado em 2026-05-22._
+_Gerado em 2026-12-15._
 
 ## Recorte v2
 
-- **Curso:** Ciência da Computação (CO_GRUPO **40** em 2005/2008 e **4004** em 2011–2021).
+- **Cursos:** Computação: CO_GRUPO **40** em 2005/2008 (toda a área) e **4004** em 2011–2021 (só o bacharelado).
 - **Regiões:** Norte (1) e Nordeste (2).
 - **Anos:** 2005, 2008, 2011, 2014, 2017, 2021 — edições do ciclo trienal em que Computação foi avaliada.
-- **Sistemas de Informação (4006) e demais cursos de TI foram excluídos.**
+- **De 2011 em diante, Sistemas de Informação (4006) e os demais cursos de TI têm grupos próprios e ficam fora.**
 
 ## Estrutura desta pasta (`dados_processados/resultados/`)
 

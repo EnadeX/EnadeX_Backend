@@ -1,5 +1,5 @@
 """
-Gera bases derivadas para análise no Google Sheets — v2 (apenas Ciência da Computação).
+Gera bases derivadas para análise no Google Sheets — v2 (apenas os grupos 40 e 4004 de Computação).
 
 Entrada (não modificada):
   dados_processados/microdados_enade_2005_2021_filtrado_consolidado.csv
@@ -11,8 +11,8 @@ Saídas em dados_processados/analises/:
   4. controle_nulos_media_nt_fg.csv       (registros com MEDIA_NT_FG nula)
   5. resumo_nulos_por_ano.csv
 
-  (resumo_temporal_por_ano_e_curso.csv foi removido na v2: sem 4006, a comparação
-   por CO_GRUPO só refletia a recodificação 40 -> 4004, não cursos distintos.)
+  (resumo_temporal_por_ano_e_curso.csv foi removido na v2: sem 4006, cada edição tem um
+   único CO_GRUPO, 40 ou 4004, e a comparação por grupo repetia a comparação por ano.)
 
 Regras:
   - Os agregados usam APENAS linhas com MEDIA_NT_FG não nula.
