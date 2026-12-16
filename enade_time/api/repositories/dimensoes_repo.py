@@ -1,5 +1,13 @@
 from psycopg2.extensions import cursor as PgCursor
 
+# Nome dos códigos de grupo (DESIGN_LOG D19): o 40 reúne a área inteira, inclusive Sistemas de Informação e
+# Engenharia da Computação, e o 4004 é só o bacharelado em Computação. Os bancos carregados antes da
+# correção, como o publicado no Supabase, chamam os dois de "Ciência da Computação": o nome vale daqui.
+NOME_GRUPO = {
+    40: "Computação, área inteira (2005 e 2008)",
+    4004: "Computação, bacharelado (2011 em diante)",
+}
+
 
 def listar_regioes(cursor: PgCursor) -> list[dict]:
     cursor.execute(
@@ -30,7 +38,7 @@ def listar_anos(cursor: PgCursor) -> list[dict]:
 
 def listar_grupos(cursor: PgCursor) -> list[dict]:
     cursor.execute("SELECT co_grupo, nome FROM tbl_enade_time_dim_grupo ORDER BY co_grupo")
-    return list(cursor.fetchall())
+    return [{**g, "nome": NOME_GRUPO.get(g["co_grupo"], g["nome"])} for g in cursor.fetchall()]
 
 
 def listar_modalidades(cursor: PgCursor) -> list[dict]:

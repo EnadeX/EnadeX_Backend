@@ -24,11 +24,15 @@ from enade_time.api.schemas.analises import (
 router = APIRouter(prefix="/analises", tags=["analises"])
 
 
-@router.get("/resumo-anual", response_model=list[ResumoAnual])
+@router.get("/resumo-anual", response_model=list[ResumoAnual], summary="Resumo por edição (unidade: curso-ano)")
 def resumo_anual(
     filtros: FiltrosAnalise = Depends(filtros_analise),
     cursor: PgCursor = Depends(get_db_cursor),
 ) -> list[dict]:
+    """Um item por `nu_ano`. As médias são simples entre os **cursos-ano**: cada curso conta uma vez,
+    seja qual for o número de inscrições (`total_registros`). `cursos_ano_com_nota` é o n da média.
+    Para quartis, variância e coeficiente de variação, use `descritiva`.
+    """
     return analises_repo.resumo_anual(cursor, filtros)
 
 
@@ -56,37 +60,41 @@ def descritiva(
     return analises_repo.descritiva(cursor, filtros)
 
 
-@router.get("/resumo-regiao", response_model=list[ResumoRegiao])
+@router.get("/resumo-regiao", response_model=list[ResumoRegiao], summary="Resumo por região (unidade: curso-ano)")
 def resumo_regiao(
     filtros: FiltrosAnalise = Depends(filtros_analise),
     cursor: PgCursor = Depends(get_db_cursor),
 ) -> list[dict]:
-    """Resumo por região.
+    """Um item por região, com médias simples e desvios-padrão amostrais entre os **cursos-ano**.
 
-    `media_geral*`, `media_min/max` e `desvio_padrao` (legados) saem das linhas de inscrição.
-    Os campos `desvio_padrao_{ger,fg,ce}_curso_ano` têm o **curso-ano** como unidade: desvio-padrão
-    amostral entre as médias de curso da região (sem filtro de ano, reúne edições não comparáveis).
+    Sem o filtro `nu_ano`, o item reúne edições diferentes, e o INEP não garante que elas sejam
+    comparáveis: para comparar regiões, filtre a edição.
     """
     return analises_repo.resumo_regiao(cursor, filtros)
 
 
-@router.get("/resumo-uf", response_model=list[ResumoUF])
+@router.get("/resumo-uf", response_model=list[ResumoUF], summary="Resumo por UF (unidade: curso-ano)")
 def resumo_uf(
     filtros: FiltrosAnalise = Depends(filtros_analise),
     cursor: PgCursor = Depends(get_db_cursor),
 ) -> list[dict]:
-    """Resumo por UF. Mesma convenção de `resumo-regiao`: os campos `desvio_padrao_*_curso_ano`
-    têm o **curso-ano** como unidade; `desvio_padrao`, `media_min` e `media_max` são legados."""
+    """Um item por UF, na mesma convenção de `resumo-regiao`. Muitas UFs têm poucos cursos por
+    edição: leia a média junto de `cursos_ano_com_nota`.
+    """
     return analises_repo.resumo_uf(cursor, filtros)
 
 
-@router.get("/resumo-ies", response_model=list[ResumoIES])
+@router.get("/resumo-ies", response_model=list[ResumoIES], summary="Ranking de IES (unidade: curso-ano)")
 def resumo_ies(
     limit: int = Query(20, ge=1, le=1000),
     min_cursos: int = Query(1, ge=1),
     filtros: FiltrosAnalise = Depends(filtros_analise),
     cursor: PgCursor = Depends(get_db_cursor),
 ) -> list[dict]:
+    """As `limit` instituições com maior NT_GER média entre os seus **cursos-ano**. `min_cursos`
+    exige um número mínimo de cursos distintos. Sem o filtro `nu_ano`, a média reúne edições que o
+    INEP não garante serem comparáveis.
+    """
     return analises_repo.resumo_ies(cursor, filtros, limit=limit, min_cursos=min_cursos)
 
 

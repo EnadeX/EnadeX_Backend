@@ -11,8 +11,13 @@ prefixo, na mesma ordem (ORDER BY id).
 
 Exceções documentadas (reportadas, mas não falham): `/benchmark/comparativo`
 (a correção do baseline muda os números de propósito — DESIGN_LOG D13), `/health`
-(versão da API) e `/analises/resumo-ies` com `min_cursos` (o filtro passou a contar
-cursos distintos, e não inscrições, como o nome sempre disse — DESIGN_LOG D16).
+(versão da API) e `/analises/resumo-ies` (`min_cursos` passou a contar cursos distintos, e
+não inscrições, D16; e a ordem do ranking segue a média entre cursos-ano, D20).
+
+Em outras rotas, só o VALOR de alguns campos mudou de propósito (`TROCAS_ESPERADAS`): nos resumos
+anual, por região e por UF, as médias e o desvio-padrão, agora entre cursos-ano (D20); em
+`/dim/grupos`, o nome dos grupos 40 e 4004 (D19). Essas trocas saem como exceção; qualquer outro
+campo, um campo ausente ou um valor que vira nulo continuam sendo regressão.
 
 Uso:
   python tools/diff_golden.py --base http://127.0.0.1:8010
@@ -29,7 +34,14 @@ import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-EXCECOES = ("benchmark/comparativo", "health", "min_cursos")
+EXCECOES = ("benchmark/comparativo", "health", "analises/resumo-ies")
+MEDIAS_D20 = ("media_geral", "media_geral_ger", "media_geral_ce", "desvio_padrao")
+TROCAS_ESPERADAS = {
+    "analises/resumo-anual": MEDIAS_D20,
+    "analises/resumo-regiao": MEDIAS_D20,
+    "analises/resumo-uf": MEDIAS_D20,
+    "dim/grupos": ("nome",),
+}
 LISTAS_CRESCEM = ("benchmark/execucoes", "benchmark/metricas")
 
 
@@ -67,6 +79,14 @@ def diff(golden, atual, caminho: str, pode_crescer: bool, out: list[str]) -> Non
             out.append(f"{caminho}: {golden!r} → {atual!r}")
 
 
+def troca_esperada(rota: str, dif: str) -> bool:
+    """A diferença é só o valor (nunca nulo nem ausente) de um campo que mudou de propósito?"""
+    caminho, _, valores = dif.partition(": ")
+    antes, seta, depois = valores.partition(" → ")
+    campos = next((c for r, c in TROCAS_ESPERADAS.items() if r in rota), ())
+    return caminho.rsplit(".", 1)[-1] in campos and bool(seta) and "None" not in (antes, depois)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True, help="ex.: http://127.0.0.1:8010")
@@ -99,6 +119,10 @@ def main() -> int:
             difs.append(f"status {g['status']} → {st}")
         diff(g["body"], body, "body", any(x in rota_golden for x in LISTAS_CRESCEM), difs)
         excecao = any(x in rota_golden for x in EXCECOES)
+        if not excecao and difs:
+            inesperadas = [d for d in difs if not troca_esperada(rota_golden, d)]
+            excecao = not inesperadas
+            difs = inesperadas or difs
         if not difs:
             print(f"OK    {rota_golden}")
         elif excecao:

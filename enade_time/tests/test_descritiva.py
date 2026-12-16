@@ -327,7 +327,7 @@ def test_desvio_padrao_curso_ano_de_regiao_e_uf_ignora_o_peso_das_inscricoes(cur
     assert por_regiao[2]["desvio_padrao_fg_curso_ano"] == pytest.approx(statistics.stdev([10, 30, 50]))
     assert por_regiao[2]["desvio_padrao_ce_curso_ano"] == pytest.approx(statistics.stdev([10, 40, 70]))
     assert por_regiao[1]["desvio_padrao_ger_curso_ano"] is None  # n = 1: desvio-padrão indefinido
-    assert por_regiao[2]["total_registros"] == 53  # os campos legados continuam sobre as inscrições
+    assert por_regiao[2]["total_registros"] == 53  # só esta contagem é de inscrições
 
     por_uf = {u["co_uf"]: u for u in analises_repo.resumo_uf(cur, FiltrosAnalise())}
     assert por_uf[29]["desvio_padrao_ger_curso_ano"] == pytest.approx(statistics.stdev([10, 20]))
@@ -458,7 +458,7 @@ def test_previa_por_regiao_e_edicao_na_rota_descritiva_e_no_resumo_regiao(client
     assert da_regiao["desvio_padrao_ger_curso_ano"] == pytest.approx(dp, abs=MEIO_CENTESIMO)
 
 
-def test_resumos_por_regiao_e_uf_expoem_os_tres_desvios_por_curso_ano_e_mantem_os_legados(client):
+def test_resumos_por_regiao_e_uf_expoem_os_tres_desvios_por_curso_ano_e_mantem_os_nomes_antigos(client):
     for rota in ("/analises/resumo-regiao", "/analises/resumo-uf"):
         linhas = client.get(PREFIXO + rota).json()
         assert linhas

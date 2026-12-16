@@ -53,7 +53,7 @@ mais rápido", é **medir e explicar**.
 > *"Microdados oficiais do INEP, Computação, Norte e Nordeste, seis edições
 > trienais. Depois de filtrar e validar, a base tem 24.967 linhas — mas a
 > unidade analítica é **curso-ano: 582 observações**. As 24.967 linhas são
-> inscrições; a replicação funciona como peso por matrícula nas médias."*
+> inscrições; nas médias, cada curso conta uma vez por edição."*
 
 **Resposta pronta se perguntarem sobre N:**
 > *"O N para inferência é 582, não 24.967. A view `v_enade_time_curso_ano`
@@ -171,8 +171,9 @@ interpretação é gerado dos dados — se a campanha mudar, ele muda"*.
 
 **"Por que 24.967 se são só 582 cursos?"**
 > As linhas são inscrições (grão do arq1); as 13 colunas são função de
-> (ano, curso). A unidade analítica é curso-ano — 582 — e as réplicas atuam
-> como peso por matrícula. A view `v_enade_time_curso_ano` tem 582 linhas.
+> (ano, curso). A unidade analítica é curso-ano — 582 —, e as médias da API e
+> do painel são simples entre eles (DESIGN_LOG D20). A view
+> `v_enade_time_curso_ano` tem 582 linhas.
 
 **"E se vocês tivessem mais núcleos físicos?"**
 > O ponto ótimo desloca, mas o teto de escalonamento dos 6 anos permanece:
